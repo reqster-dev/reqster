@@ -7,6 +7,8 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-28
+
 ### Değişti
 - İstek iptal edilince o sırada çalışan script de durdurulur; sonraki istek onun bitmesini beklemez.
 - Uygulama kimliği `dev.reqster.desktop` oldu (eskisi `tr.talhacigdem.reqly`). Veriniz ve güncellemeler etkilenmez; eski kimliğin WebView önbelleği ilk açılışta silinir.

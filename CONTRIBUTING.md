@@ -6,6 +6,7 @@ written in English or Turkish.
 ## Before you start
 
 - For anything larger than a small fix, please open an issue first so we can agree on the approach.
+- [ARCHITECTURE.md](ARCHITECTURE.md) is a short map of the codebase.
 - Reqster's principles are in [TASARIM.md](TASARIM.md) (Turkish): local-first, no telemetry, no account, lightweight.
   Changes that add outgoing network calls, accounts or heavy dependencies are unlikely to be accepted.
 - Security issues must **not** be reported publicly — see [SECURITY.md](SECURITY.md).

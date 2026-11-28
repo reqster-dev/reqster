@@ -16,6 +16,7 @@ sessizce kaldırır, veri kalır (`src-tauri/windows/installer-hooks.nsh`). macO
 
 Mimari kararların gerekçeleriyle tam dökümü **TASARIM.md**'dedir; bu dosya onun operasyonel özetidir.
 Tasarım değişikliği gerektiren bir iş yapılırken TASARIM.md de güncellenmelidir.
+Dış katkıcı için kısa İngilizce harita **ARCHITECTURE.md**'dir: katman, akış ya da dizin yapısı değişince o da güncellenir.
 Proje dili Türkçedir: UI metinleri, hata mesajları, commit/doküman dili Türkçe; kod tanımlayıcıları İngilizce.
 
 ## Komutlar

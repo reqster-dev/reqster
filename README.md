@@ -10,7 +10,7 @@ No account, no cloud, no telemetry: your collections, environments and history s
 *Reqster = request + tester.* Formerly **Reqly**: existing installs update in place, `.reqly.json` bundles still import
 and `REQLY_*` environment variables keep working.
 
-[Türkçe](README.tr.md) · [Download](https://reqster.dev/download/latest/) · [Design notes (TR)](TASARIM.md)
+[Türkçe](README.tr.md) · [Download](https://reqster.dev/download/latest/) · [Architecture](ARCHITECTURE.md) · [Design notes (TR)](TASARIM.md)
 
 ![Reqster: a request with a JSON body, its response and test results](docs/screenshot.png)
 
@@ -67,7 +67,7 @@ npm run package:linux && npm run smoke   # package the Linux build and run the e
 Open `http://127.0.0.1:5173`. The monorepo has three packages: `packages/shared` (types and zod schemas — the API
 contract), `packages/server` (Fastify + better-sqlite3 + undici; script sandbox) and `packages/app` (React + Vite +
 zustand). The desktop shell in `src-tauri/` starts the server as a sidecar (`launcher/package.mjs` builds it with
-Node SEA) and loads its local address. Architecture decisions are documented in [TASARIM.md](TASARIM.md) (Turkish).
+Node SEA) and loads its local address. See [ARCHITECTURE.md](ARCHITECTURE.md) for a map of the code; the design rationale is in [TASARIM.md](TASARIM.md) (Turkish).
 
 Desktop builds:
 

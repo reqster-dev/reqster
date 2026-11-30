@@ -381,6 +381,7 @@ export const en: Record<MessageKey, string> = {
 
   'notice.urlRequired': 'URL cannot be empty',
   'notice.requestCancelled': 'Request cancelled',
+  'notice.historyMasked': 'Secret values in this entry are masked; fill in the «masked» places before sending again',
   'request.cancel': 'Cancel',
   'request.cancel.title': 'Cancel the request in flight',
   'response.sending': 'Waiting for response…',

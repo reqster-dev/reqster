@@ -7,6 +7,9 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Değişti
+- Geçmişten açılan kayıt artık yeni sekmede, gönderildiği haliyle istek (adres, parametreler, başlıklar, gövde) ve yanıtıyla birlikte açılır; üzerinde çalıştığınız sekmenin yanıtını değiştirmez.
+
 ## [1.1.2] - 2026-11-28
 
 ### Değişti

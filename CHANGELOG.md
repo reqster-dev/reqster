@@ -6,6 +6,9 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Changed
+- Opening a history entry now opens it in a new tab with the request as it was sent (URL, params, headers, body) next to its response, instead of replacing the response of the tab you were working in.
+
 ## [1.1.2] - 2026-11-28
 
 ### Changed

@@ -406,6 +406,7 @@ export const tr = {
   // Store bildirimleri
   'notice.urlRequired': 'URL boş olamaz',
   'notice.requestCancelled': 'İstek iptal edildi',
+  'notice.historyMasked': 'Bu kayıtta gizli değerler maskelenmiş; yeniden göndermeden önce «masked» yazan yerleri doldurun',
   'request.cancel': 'İptal',
   'request.cancel.title': 'Süren isteği iptal et',
   'response.sending': 'Yanıt bekleniyor…',

@@ -23,6 +23,7 @@ import { isBundleFormat } from '@reqster/shared';
 import { create } from 'zustand';
 import { api } from '../api/client';
 import { showBundleImportReport } from '../features/import/BundleImportReportDialog';
+import { draftFromHistory, hasMaskedValue, responseFromHistory } from '../lib/historyDraft';
 import { t } from '../lib/i18n';
 import { summarizeImportReport } from '../lib/importReport';
 import { dialog } from './dialogStore';
@@ -584,26 +585,15 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     openHistoryEntry: async (id) => {
+      // Kayıt zaten bir sekmede duruyorsa (o sekmenin son yanıtıysa ve taslak değişmediyse) onu odakla
+      const existing = get().tabs.find((t) => t.response?.historyId === id && !t.dirty && !t.executing);
+      if (existing) {
+        set({ activeTabId: existing.id });
+        return;
+      }
       const detail = await api.get<HistoryDetail>(`/history/${id}`);
-      const tab = selectActiveTab(get());
-      patchTab(tab.id, {
-        response: {
-          historyId: detail.id,
-          status: detail.statusCode ?? undefined,
-          statusText: detail.statusCode != null ? String(detail.statusCode) : undefined,
-          headers: detail.responseHeaders,
-          body: detail.responseBody ?? '',
-          sizeBytes: detail.responseSize ?? 0,
-          durationMs: detail.durationMs ?? 0,
-          truncated: detail.truncated,
-          error: detail.error ?? undefined,
-          resolvedUrl: detail.url,
-          unresolvedVariables: [],
-          scriptLogs: [],
-          testResults: [],
-          timings: detail.timings ?? undefined,
-        },
-      });
+      placeTab({ ...newTabState(draftFromHistory(detail)), response: responseFromHistory(detail) });
+      if (hasMaskedValue(detail)) get().showNotice(t('notice.historyMasked'));
     },
 
     clearHistory: async () => {

@@ -7,6 +7,8 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Eklendi
 - Ayarlar > Güncellemeler'de güncelleme kanalı: "Önizleme" seçilirse test sürümleri (rc) de gelir; varsayılan "Kararlı".
 - Güncelleme penceresinde notların tamamını tarayıcıda açan "Sürüm notları" düğmesi; penceredeki özet artık cümle ortasında kesilmez.

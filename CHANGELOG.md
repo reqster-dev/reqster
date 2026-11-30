@@ -6,6 +6,8 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Added
 - Update channel in Settings > Updates: choose "Preview" to also receive test releases (rc); the default stays "Stable".
 - The update dialog has a "Release notes" button that opens the full notes in your browser; the summary in the dialog is no longer cut mid-sentence.

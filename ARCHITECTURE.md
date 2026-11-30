@@ -97,7 +97,7 @@ One SQLite file (`reqster.db`) in the data folder: `%APPDATA%\Reqster`, `~/Libra
 | File | Role |
 |---|---|
 | `lib.rs` | Starts the sidecar, waits for READY, creates the window, stops the sidecar on exit. |
-| `update.rs` | Update check at startup and every 24 hours; honours the app's proxy and TLS settings. |
+| `update.rs` | Update check at startup and every 24 hours; honours the app's proxy and TLS settings and the update channel (stable or preview). |
 | `download.rs` | "Save as" dialog for exported files. |
 | `picker.rs` | Native file picker, requested by the server over stdout. |
 | `logging.rs` | `shell.log` in the data folder, including panics. |

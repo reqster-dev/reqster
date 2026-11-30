@@ -1,8 +1,9 @@
-import type { AppVersionInfo, Settings, SettingsPatch, UiLanguage } from '@reqster/shared';
+import type { AppVersionInfo, Settings, SettingsPatch, UiLanguage, UpdateChannel } from '@reqster/shared';
 import { Settings as SettingsIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import { T } from '../../components/T';
+import { isDesktopShell } from '../../lib/download';
 import { setLanguage, useLanguage, useT } from '../../lib/i18n';
 import { iconProps } from '../../lib/icons';
 import { dialog } from '../../stores/dialogStore';
@@ -42,6 +43,7 @@ export function showSettings(): void {
 }
 
 const LANGUAGE_OPTIONS: UiLanguage[] = ['auto', 'tr', 'en'];
+const CHANNEL_OPTIONS: UpdateChannel[] = ['stable', 'preview'];
 
 function SettingsForm() {
   const t = useT();
@@ -158,6 +160,26 @@ function SettingsForm() {
         <p className="settings-version" data-testid="app-version">
           {t('settings.updates.installed', { version })}
         </p>
+      )}
+      {/* Güncellemeyi kabuk yapar; tarayıcıda kanalın bir etkisi yok */}
+      {isDesktopShell() && (
+        <>
+          <label className="kv-row">
+            <span className="kv-key">{t('settings.updates.channel')}</span>
+            <select
+              className="kv-value"
+              value={settings['update.channel']}
+              onChange={(e) => void save({ 'update.channel': e.target.value as UpdateChannel })}
+            >
+              {CHANNEL_OPTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {t(`settings.updates.channel.${value}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="hint">{t('settings.updates.channel.hint')}</p>
+        </>
       )}
       <p className="hint">
         {t('settings.updates.hintBefore')}

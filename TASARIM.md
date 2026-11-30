@@ -709,7 +709,10 @@ iç transaction'lar savepoint). Paket biçimi dışa dönük sözleşmedir; alan
     veri göndermez, kurmadan önce sorar. **Kapatılamaz** (rc.24): `update.auto_check` ayarı kaldırıldı, çünkü
     kullanıcıların güncelleme alabilmesi ve zorunlu güncellemenin (manifestte `minimumVersion`) uygulanabilmesi
     tercihe bırakılmadı (bakımcı kararı, 2026-11-21). Denetim açılış ekranında en fazla 5 sn bekletir; ağ yoksa
-    uygulama açılır (yerel çalışma asla engellenmez, zorunluluk ancak sunucuya ulaşılınca uygulanır). Kabuk
+    uygulama açılır (yerel çalışma asla engellenmez, zorunluluk ancak sunucuya ulaşılınca uygulanır). Kanal
+    seçilebilir (`update.channel`, varsayılan kararlı): önizleme kanalı önsürümleri (rc) de sunar, aynı siteden
+    `preview.json` okunur. Güncelleme diyaloğundaki "Sürüm notları" düğmesi yayın sayfasını kullanıcının
+    tarayıcısında açar; uygulamanın kendisi oraya istek atmaz. Kabuk
     DB'ye erişmediği için aktif proxy'nin kimlik bilgisi dahil URL'ini `GET /api/internal/proxy-url`
     ucundan alır (yalnızca kabuk içindir; kullanıcıya açık proxy API'si parolayı asla döndürmez).
 11. **Dil (tr/en)**: UI her isteğe `X-Reqster-Lang` yazar; sunucu kullanıcıya görünen tüm metinleri (`{error}`, zod ayrıntıları,

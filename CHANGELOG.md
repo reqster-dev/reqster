@@ -6,6 +6,10 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Added
+- Update channel in Settings > Updates: choose "Preview" to also receive test releases (rc); the default stays "Stable".
+- The update dialog has a "Release notes" button that opens the full notes in your browser; the summary in the dialog is no longer cut mid-sentence.
+
 ### Changed
 - Opening a history entry now opens it in a new tab with the request as it was sent (URL, params, headers, body) next to its response, instead of replacing the response of the tab you were working in.
 

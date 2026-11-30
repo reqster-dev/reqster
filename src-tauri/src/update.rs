@@ -4,8 +4,10 @@
 //! olduktan sonra pencere hemen uygulamaya geçmez: açılış ekranında (`ui/index.html`) "Güncellemeler
 //! denetleniyor" yazılır ve `plugins.updater.endpoints`'teki `latest.json` en fazla
 //! [`STARTUP_CHECK_BUDGET`] kadar beklenir. Güncelleme varsa diyalog açılış ekranındayken sorulur ve
-//! seçim yapılmadan uygulama açılmaz: "Şimdi kur" / "Sonra". Kurulu sürüm manifestteki `minimumVersion`'ın
-//! altındaysa güncelleme **zorunludur**: diyalog yalnızca "Şimdi kur" / "Çık" sunar. Süre dolarsa (ağ yok,
+//! seçim yapılmadan uygulama açılmaz: "Şimdi kur" / "Sürüm notları" (yayın sayfasını tarayıcıda açar, diyalog
+//! yeniden sorulur) / "Sonra". `update.channel` ayarı `preview` ise `latest.json` yerine önsürümleri de içeren
+//! `preview.json` denetlenir. Kurulu sürüm manifestteki `minimumVersion`'ın
+//! altındaysa güncelleme **zorunludur**: diyalogda "Sonra" yerine "Çık" vardır. Süre dolarsa (ağ yok,
 //! proxy yavaş) uygulama açılır, denetim arka planda biter ve bulursa normal diyalogla sorar. Uygulama açık
 //! kaldığı sürece denetim günde bir yinelenir; o turlarda bulunan zorunlu güncelleme de yalnızca sorulur,
 //! zorunluluk bir sonraki açılışta uygulanır (çalışan oturum bozulmasın). Denetim kapatılamaz.
@@ -17,7 +19,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tauri::{AppHandle, Manager, Url};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::{kill_sidecar, rlog, Sidecar, MAIN_WINDOW};
@@ -45,13 +47,26 @@ const RECHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 const LOCAL_HTTP_TIMEOUT: Duration = Duration::from_secs(5);
 /// Manifest ve paket indirme için zaman aşımı (yavaş kurumsal proxy'ler için geniş).
 const UPDATER_TIMEOUT: Duration = Duration::from_secs(10 * 60);
-/// Diyalogda gösterilen sürüm notlarının en fazla uzunluğu (karakter).
+/// Diyalogda gösterilen sürüm notlarının en fazla uzunluğu (karakter). Yerel mesaj kutusu kaydırılamadığı için
+/// notların tamamı sığdırılmaz; kırpılan metnin devamı "Sürüm notları" düğmesiyle tarayıcıda açılır.
 const NOTES_MAX_CHARS: usize = 300;
+/// Önizleme kanalının manifesti: en yeni sürüm, önsürümler (rc) dahil. Kararlı kanal `tauri.conf.json`'daki
+/// `plugins.updater.endpoints`'i kullanır.
+const PREVIEW_ENDPOINT: &str = "https://reqster.dev/updates/preview.json";
+/// "Sürüm notları" düğmesinin açtığı sayfa (sonuna sürüm eklenir).
+const RELEASE_PAGE: &str = "https://github.com/reqster-dev/reqster/releases/tag/v";
+const INSTALL_LABEL: &str = "Şimdi kur";
+const NOTES_LABEL: &str = "Sürüm notları";
 const WINDOW_TITLE: &str = "Reqster";
 
 /// `network.verify_tls` ayarı (`GET /api/settings`, düz anahtarlar); eksik/bozuksa doğrulama açık.
 fn verify_tls_from_settings(value: &serde_json::Value) -> bool {
     value["network.verify_tls"].as_bool().unwrap_or(true)
+}
+
+/// `update.channel` ayarı: `preview` ise önsürümler de güncelleme olarak sunulur; eksik/bozuksa kararlı kanal.
+fn preview_channel_from_settings(value: &serde_json::Value) -> bool {
+    value["update.channel"].as_str() == Some("preview")
 }
 
 /// Manifestin (`latest.json`) üst düzeyindeki `minimumVersion`: kurulu sürüm bunun altındaysa güncelleme
@@ -194,14 +209,14 @@ async fn find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> 
         }
     };
 
-    let verify_tls = match get_json(&local, &format!("{server_url}api/settings"), token).await {
+    let (verify_tls, preview) = match get_json(&local, &format!("{server_url}api/settings"), token).await {
         Ok(value) => {
             rlog!("[reqster] güncelleme: ayarlar okundu");
-            verify_tls_from_settings(&value)
+            (verify_tls_from_settings(&value), preview_channel_from_settings(&value))
         }
         Err(err) => {
             rlog!("[reqster] güncelleme: ayarlar okunamadı ({err}), varsayılanla devam");
-            true
+            (true, false)
         }
     };
 
@@ -222,8 +237,12 @@ async fn find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> 
         }
     };
 
-    rlog!("[reqster] güncelleme: manifest denetleniyor (proxy: {})", if proxy.is_some() { "var" } else { "yok" });
-    match check(app, proxy, verify_tls).await {
+    rlog!(
+        "[reqster] güncelleme: manifest denetleniyor (kanal: {}, proxy: {})",
+        if preview { "önizleme" } else { "kararlı" },
+        if proxy.is_some() { "var" } else { "yok" }
+    );
+    match check(app, proxy, verify_tls, preview).await {
         Ok(Some(update)) => {
             rlog!(
                 "[reqster] güncelleme: {} → {} bulundu ({})",
@@ -262,8 +281,12 @@ async fn check(
     app: &AppHandle,
     proxy: Option<Url>,
     verify_tls: bool,
+    preview: bool,
 ) -> tauri_plugin_updater::Result<Option<Update>> {
     let mut builder = app.updater_builder().timeout(UPDATER_TIMEOUT);
+    if preview {
+        builder = builder.endpoints(vec![Url::parse(PREVIEW_ENDPOINT).expect("sabit adres")])?;
+    }
     if let Some(proxy) = proxy {
         rlog!(
             "[reqster] güncelleme: proxy kullanılıyor: {}://{}",
@@ -292,42 +315,77 @@ fn should_prompt(declined: Option<&str>, version: &str) -> bool {
     declined != Some(version)
 }
 
-/// İki düğmeli yerel diyalog. `true` = "Şimdi kur". `required` ise (uygulama açıkken bulunan zorunlu güncelleme)
+/// Güncelleme diyaloğu. `true` = "Şimdi kur". `required` ise (uygulama açıkken bulunan zorunlu güncelleme)
 /// mesaj bir sonraki açılışta kurulmasının zorunlu olacağını söyler.
 async fn ask_install(app: &AppHandle, update: &Update, required: bool) -> bool {
     let mut message = update_message(&update.version, &update.current_version, update.body.as_deref());
     if required {
         message.push_str("\n\nBu güncelleme zorunludur: şimdi kurmazsanız Reqster bir sonraki açılışta kurulmadan açılmaz.");
     }
-    let dialog = app
-        .dialog()
-        .message(message)
-        .title("Reqster güncellemesi")
-        .kind(MessageDialogKind::Info)
-        .buttons(MessageDialogButtons::OkCancelCustom(
-            "Şimdi kur".into(),
-            "Sonra".into(),
-        ));
-    // blocking_show ana iş parçacığında çağrılamaz; async görevdeyiz ama tokio işçisini de
-    // kilitlemeyelim.
-    tauri::async_runtime::spawn_blocking(move || dialog.blocking_show())
-        .await
-        .unwrap_or(false)
+    ask(app, &update.version, message, "Reqster güncellemesi", MessageDialogKind::Info, "Sonra").await
 }
 
 /// Zorunlu güncelleme diyaloğu (açılış ekranında). `true` = "Şimdi kur", `false` = "Çık" (pencere kapatma dahil).
 async fn ask_required(app: &AppHandle, update: &Update) -> bool {
     let mut message = update_message(&update.version, &update.current_version, update.body.as_deref());
     message.push_str("\n\nBu güncelleme zorunludur; kurulmadan Reqster kullanılamaz.");
-    let dialog = app
-        .dialog()
-        .message(message)
-        .title("Reqster güncellemesi (zorunlu)")
-        .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::OkCancelCustom("Şimdi kur".into(), "Çık".into()));
-    tauri::async_runtime::spawn_blocking(move || dialog.blocking_show())
-        .await
-        .unwrap_or(false)
+    ask(app, &update.version, message, "Reqster güncellemesi (zorunlu)", MessageDialogKind::Warning, "Çık").await
+}
+
+enum Choice {
+    Install,
+    Notes,
+    Dismiss,
+}
+
+/// Diyalog sonucunu seçime çevirir. Özel etiketleri gösteremeyen platform Evet / Hayır / İptal döndürür; düğme
+/// sırası aynıdır. Pencereyi kapatmak İptal'dir, bu yüzden vazgeçme düğmesi iptal yuvasındadır.
+fn choice(result: MessageDialogResult) -> Choice {
+    match result {
+        MessageDialogResult::Yes | MessageDialogResult::Ok => Choice::Install,
+        MessageDialogResult::No => Choice::Notes,
+        MessageDialogResult::Custom(label) if label == INSTALL_LABEL => Choice::Install,
+        MessageDialogResult::Custom(label) if label == NOTES_LABEL => Choice::Notes,
+        _ => Choice::Dismiss,
+    }
+}
+
+/// Üç düğmeli yerel diyalog: "Şimdi kur" / "Sürüm notları" / `dismiss`. "Sürüm notları" o sürümün yayın sayfasını
+/// tarayıcıda açar ve diyalog yeniden sorulur. `true` = "Şimdi kur".
+async fn ask(
+    app: &AppHandle,
+    version: &str,
+    message: String,
+    title: &str,
+    kind: MessageDialogKind,
+    dismiss: &str,
+) -> bool {
+    loop {
+        let dialog = app
+            .dialog()
+            .message(message.clone())
+            .title(title)
+            .kind(kind)
+            .buttons(MessageDialogButtons::YesNoCancelCustom(
+                INSTALL_LABEL.into(),
+                NOTES_LABEL.into(),
+                dismiss.into(),
+            ));
+        // blocking_show ana iş parçacığında çağrılamaz; async görevdeyiz ama tokio işçisini de kilitlemeyelim.
+        let result = tauri::async_runtime::spawn_blocking(move || dialog.blocking_show_with_result())
+            .await
+            .unwrap_or(MessageDialogResult::Cancel);
+        match choice(result) {
+            Choice::Install => return true,
+            Choice::Dismiss => return false,
+            Choice::Notes => {
+                let url = format!("{RELEASE_PAGE}{version}");
+                if let Err(err) = open::that_detached(&url) {
+                    rlog!("[reqster] güncelleme: sürüm notları açılamadı ({url}): {err}");
+                }
+            }
+        }
+    }
 }
 
 fn update_message(new_version: &str, current_version: &str, notes: Option<&str>) -> String {
@@ -339,14 +397,17 @@ fn update_message(new_version: &str, current_version: &str, notes: Option<&str>)
     message
 }
 
-/// Karakter (bayt değil) sınırında kırpar; Türkçe harfleri ortadan bölmez.
+/// Karakter (bayt değil) sınırında kırpar; Türkçe harfleri ortadan bölmez. Sınıra sığan son satırın sonunda
+/// keser ki madde yarım kalmasın; tek satır sınırdan uzunsa satırın içinde kesilir.
 fn truncate_chars(text: &str, max_chars: usize) -> String {
     if text.chars().count() <= max_chars {
         return text.to_owned();
     }
-    let mut out: String = text.chars().take(max_chars).collect();
-    out.push('…');
-    out
+    let head: String = text.chars().take(max_chars).collect();
+    match head.rfind('\n') {
+        Some(end) => format!("{}\n…", head[..end].trim_end()),
+        None => format!("{head}…"),
+    }
 }
 
 /// İndirir (imza doğrulamalı), kurar ve yeniden başlatır. İlerleme pencere başlığına yazılır.
@@ -458,6 +519,34 @@ mod tests {
         assert!(!verify_tls_from_settings(&serde_json::json!({ "network.verify_tls": false })));
         // eski sürümlerden kalan update.auto_check artık denetimi kapatmaz (yok sayılır)
         assert!(verify_tls_from_settings(&serde_json::json!({ "update.auto_check": false })));
+    }
+
+    #[test]
+    fn kanal_ayari_eksikse_kararli() {
+        assert!(!preview_channel_from_settings(&serde_json::json!({})));
+        assert!(!preview_channel_from_settings(&serde_json::json!({ "update.channel": "stable" })));
+        assert!(preview_channel_from_settings(&serde_json::json!({ "update.channel": "preview" })));
+        assert!(!preview_channel_from_settings(&serde_json::json!({ "update.channel": true })));
+    }
+
+    #[test]
+    fn diyalog_sonucu_secime_cevrilir() {
+        let custom = |label: &str| choice(MessageDialogResult::Custom(label.into()));
+        assert!(matches!(custom(INSTALL_LABEL), Choice::Install));
+        assert!(matches!(custom(NOTES_LABEL), Choice::Notes));
+        assert!(matches!(custom("Sonra"), Choice::Dismiss));
+        assert!(matches!(custom("Çık"), Choice::Dismiss));
+        // özel etiket gösteremeyen platform: Evet / Hayır / İptal, pencereyi kapatmak İptal
+        assert!(matches!(choice(MessageDialogResult::Yes), Choice::Install));
+        assert!(matches!(choice(MessageDialogResult::No), Choice::Notes));
+        assert!(matches!(choice(MessageDialogResult::Cancel), Choice::Dismiss));
+    }
+
+    #[test]
+    fn notlar_satir_sonunda_kirpilir() {
+        let notes = format!("Eklendi:\n- {}\n- {}", "a".repeat(200), "b".repeat(200));
+        let shown = truncate_chars(&notes, NOTES_MAX_CHARS);
+        assert_eq!(shown, format!("Eklendi:\n- {}\n…", "a".repeat(200)));
     }
 
     #[test]

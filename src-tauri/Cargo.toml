@@ -26,6 +26,8 @@ tauri-build = { version = "2.7", features = [] }
 tauri = { version = "2.12", features = [] }
 tauri-plugin-shell = "2.6"
 tauri-plugin-dialog = "2.8"
+# Güncelleme diyaloğundaki "Sürüm notları" düğmesi yayın sayfasını tarayıcıda açar; tauri-plugin-shell ile zaten ağaçta
+open = "5"
 # Uygulama içi güncelleme. Yeniden başlatma için ayrı plugin gerekmez:
 # tauri-plugin-process yalnızca JS tarafına `app.restart()`'ı açan ince sarmalayıcıdır, biz Rust'tan
 # doğrudan çağırıyoruz.

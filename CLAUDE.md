@@ -64,8 +64,14 @@ npm run start             # tek port (7357): app'i build eder + server'ı statik
   (erişilemezse önceki adres `reqster.talhacigdem.tr`'yi dener; o adres de `reqster.dev`'e yönlenir, 1.1.0 ve öncesi yalnızca onu bilir) denetler. En fazla
   `STARTUP_CHECK_BUDGET` (5 sn) beklenir; dolunca uygulama açılır, denetim arka planda biter. Güncelleme yoksa açılış
   ekranı kabuk başladığından beri en az `MIN_SPLASH` (1,2 sn) görünür ve son anda "Güncel" yazar (bir an görünüp kaybolmasın). Yeni sürümde diyalog açılış
-  ekranındayken "Şimdi kur / Sonra"; seçilmeden uygulama açılmaz. **Zorunlu güncelleme:** manifestin üst düzeyindeki
-  `minimumVersion`'ın altındaki kurulumda diyalog "Şimdi kur / Çık" (Çık → uygulama kapanır; kurulum başarısızsa
+  ekranındayken "Şimdi kur / Sürüm notları / Sonra"; seçilmeden uygulama açılmaz. Yerel mesaj kutusu kaydırılamadığı için not
+  `NOTES_MAX_CHARS` (300) içinde satır sonundan kırpılır; "Sürüm notları" o sürümün GitHub Release sayfasını tarayıcıda açar
+  (`open` crate) ve diyalog yeniden sorulur. Vazgeçme düğmesi iptal yuvasındadır (pencereyi kapatmak = vazgeç); özel etiket
+  gösteremeyen platformda Evet/Hayır/İptal aynı sırayla eşlenir (`choice`). **Güncelleme kanalı:** `update.channel`
+  (`stable|preview`, Ayarlar > Güncellemeler, yalnızca kabukta görünür); `preview` ise `plugins.updater.endpoints` yerine
+  `https://reqster.dev/updates/preview.json` denetlenir (en yeni sürüm, rc dahil; rc yoksa kararlıyla aynı). Kararlıya dönmek
+  kurulu rc'yi geri almaz (updater yalnızca daha yeni sürümü kurar). **Zorunlu güncelleme:** manifestin üst düzeyindeki
+  `minimumVersion`'ın altındaki kurulumda diyalogda "Sonra" yerine "Çık" vardır (Çık → uygulama kapanır; kurulum başarısızsa
   kilitlemez, açılır). Manifeste `minimumVersion`'ı site yayını yazar (`npm run release rc --zorunlu` → sürüm commit'inde
   `Zorunlu-Guncelleme: evet` → `release.yml` Release notuna `<!-- reqster:minimum-version -->` → işaretli en yüksek sürüm).
   Açıkken 24 saatte bir denetlenir; o turda bulunan zorunlu güncelleme yalnızca sorulur, zorunluluk sonraki açılışta
@@ -131,7 +137,8 @@ npm run start             # tek port (7357): app'i build eder + server'ı statik
   `REQSTER_HOST=0.0.0.0`, `REQSTER_AUTH=off`, veri `/data`; önüne kimlik doğrulayan bir kapı gerekir, README). İndirme ve
   updater sitesi (`reqster.dev`; önceki `reqster.talhacigdem.tr` oraya yönlenir) bu depoda değildir; GitHub Release'lerinden beslenir: sürüm, dosya adları,
   imzalar, güncelleme notu ve `minimumVersion` son Release'teki `site-manifest.json`'dan okunur (`deploy/site-manifest.mjs`; `site-manifest.yml` release / release-notes
-  iş akışları bitince, Release elle düzenlenince ve üretici değişince yeniden üretir). Site yalnızca GitHub'ın "latest" saydığı (kararlı) Release'i görür.
+  iş akışları bitince, Release elle düzenlenince ve üretici değişince yeniden üretir). Site yalnızca GitHub'ın "latest" saydığı (kararlı) Release'i görür;
+  önizleme kanalı için aynı iş akışı kararlı Release'e `site-manifest-preview.json`'ı da yükler (`--preview`: önsürümler dahil en yeni Release).
 - Test altyapısı henüz yok. Doğrulama şu ana kadar `typecheck` + çalışan servera karşı curl ile
   uçtan uca API smoke testiyle yapılıyor (koleksiyon oluştur → değişken tanımla → execute → history kontrolü).
 - Veri `data/reqster.db` dosyasında (gitignore'da); `REQSTER_DATA_DIR` ile taşınabilir.

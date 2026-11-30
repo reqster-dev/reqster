@@ -7,6 +7,10 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Eklendi
+- Ayarlar > Güncellemeler'de güncelleme kanalı: "Önizleme" seçilirse test sürümleri (rc) de gelir; varsayılan "Kararlı".
+- Güncelleme penceresinde notların tamamını tarayıcıda açan "Sürüm notları" düğmesi; penceredeki özet artık cümle ortasında kesilmez.
+
 ### Değişti
 - Geçmişten açılan kayıt artık yeni sekmede, gönderildiği haliyle istek (adres, parametreler, başlıklar, gövde) ve yanıtıyla birlikte açılır; üzerinde çalıştığınız sekmenin yanıtını değiştirmez.
 

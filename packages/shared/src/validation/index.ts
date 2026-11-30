@@ -105,6 +105,7 @@ export const settingsPatchSchema = z
     'ui.sidebar_width': z.number().int().min(100).max(2000).optional(),
     'ui.request_pane_ratio': z.number().min(0.05).max(0.95).optional(),
     'ui.language': z.enum(['auto', 'tr', 'en']).optional(),
+    'update.channel': z.enum(['stable', 'preview']).optional(),
   })
   .strict();
 

@@ -65,6 +65,11 @@ export const tr = {
   'settings.maxRedirects': 'En fazla yönlendirme',
   'settings.updates': 'Güncellemeler',
   'settings.updates.installed': 'Yüklü sürüm: {version}',
+  'settings.updates.channel': 'Güncelleme kanalı',
+  'settings.updates.channel.stable': 'Kararlı',
+  'settings.updates.channel.preview': 'Önizleme (test sürümleri)',
+  'settings.updates.channel.hint':
+    'Önizleme kanalı kararlı sürümlerin yanında test sürümlerini (rc) de getirir; bunlar hata içerebilir. Seçim bir sonraki denetimde (açılışta) geçerli olur. Kararlıya dönünce kurulu test sürümü geri alınmaz, sonraki kararlı sürümle güncellenir.',
   'settings.updates.hintBefore': 'Masaüstü uygulaması açılışta ve günde bir yeni sürüm denetler. Yalnızca ',
   'settings.updates.hintAfter':
     ' adresinden sürüm bilgisi okunur; başka hiçbir veri gönderilmez. Yeni sürüm varsa uygulama sorar; zorunlu bir güncelleme kurulmadan uygulama açılmaz.',

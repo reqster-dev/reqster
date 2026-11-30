@@ -33,10 +33,13 @@ export const DEFAULT_SETTINGS = {
   'ui.request_pane_ratio': 0.5, // 0–1, istek/yanıt bölmesi oranı
   /** Arayüz dili; `auto` → tarayıcı/işletim sistemi dili `tr*` ise Türkçe, değilse İngilizce */
   'ui.language': 'auto' as UiLanguage,
+  /** Masaüstü güncelleme kanalı; `preview` önsürümleri (rc) de güncelleme olarak sunar. Kabuk okur (update.rs) */
+  'update.channel': 'stable' as UpdateChannel,
 } satisfies Record<string, SettingValue>;
 
 export type UiTheme = 'dark' | 'light';
 export type UiLanguage = 'auto' | 'tr' | 'en';
+export type UpdateChannel = 'stable' | 'preview';
 /** Bir ayarın alabileceği değer tipleri (DB'de JSON olarak saklanır) */
 export type SettingValue = number | boolean | string;
 

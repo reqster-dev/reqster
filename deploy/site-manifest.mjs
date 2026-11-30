@@ -5,6 +5,11 @@
 // the release files.
 //
 //   node deploy/site-manifest.mjs > site-manifest.json
+//   node deploy/site-manifest.mjs --preview > site-manifest-preview.json
+//
+// `--preview` describes the newest release including pre-releases (the same release as above when no newer
+// pre-release exists). It is uploaded next to site-manifest.json on the latest stable release, which keeps its
+// address fixed too; the in-app updater's preview channel reads it.
 //
 // Environment: GITHUB_REPOSITORY (default reqster-dev/reqster), GITHUB_TOKEN (optional, API rate limit only).
 //
@@ -75,8 +80,21 @@ function updaterNotes(body) {
     .join('\n');
 }
 
-const latest = await (await get(`${API}/releases/latest`, 'application/vnd.github+json')).json();
+// Newest published release by version, pre-releases included.
+function newest(releases) {
+  let best = null;
+  for (const release of releases) {
+    const key = release.draft ? null : versionKey(release.tag_name.replace(/^v/, ''));
+    if (key && (!best || compare(key, best.key) > 0)) best = { key, release };
+  }
+  return best && best.release;
+}
+
 const releases = await (await get(`${API}/releases?per_page=100`, 'application/vnd.github+json')).json();
+const latest = process.argv.includes('--preview')
+  ? newest(releases)
+  : await (await get(`${API}/releases/latest`, 'application/vnd.github+json')).json();
+if (!latest) throw new Error('no published release');
 const version = latest.tag_name.replace(/^v/, '');
 const body = (latest.body || '').replace(/\r/g, '');
 const assets = [...latest.assets].sort((a, b) => (a.name < b.name ? -1 : 1));

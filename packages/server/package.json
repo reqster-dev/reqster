@@ -13,6 +13,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
+    "check:script-api": "tsx src/scripting/check-api.ts",
     "build": "tsc --noEmit"
   },
   "dependencies": {

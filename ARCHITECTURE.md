@@ -80,7 +80,7 @@ native crash cannot take the server down.
 
 - `stores/appStore.ts`: a single zustand store. Each open tab carries its own draft, dirty flag and response.
 - `features/`: vertical slices (`request-builder`, `response-viewer`, `collections`, `environments`, …).
-- `components/`: shared pieces. The code editor is CodeMirror 6 and must be imported through `LazyCodeEditor`.
+- `components/`: shared pieces. The code editor is CodeMirror 6 and must be imported through `LazyCodeEditor`. Script autocomplete (`scriptCompletion.ts`) reads the API description in `packages/shared/src/scriptApi.ts`; when you add or remove an `rq.*` / `pm.*` member in the sandbox, update that file too (`npm run check:script-api` compares the two).
 - `locales/tr.ts` and `en.ts`: every visible text. A missing key fails the typecheck.
 - `styles.css`: theme tokens. Components do not hard-code colors.
 

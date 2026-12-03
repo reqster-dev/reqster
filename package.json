@@ -20,6 +20,7 @@
     "dev:app": "npm run dev -w @reqster/app",
     "build": "npm run build -w @reqster/shared && npm run build -w @reqster/server && npm run build -w @reqster/app",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "check:script-api": "npm run check:script-api -w @reqster/server",
     "start": "npm run build -w @reqster/app && npm run start -w @reqster/server",
     "package:linux": "node launcher/package.mjs --target linux-x64",
     "sidecar:win": "node launcher/package.mjs --target win-x64 --sidecar-dir src-tauri --no-archive",

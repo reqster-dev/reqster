@@ -253,6 +253,18 @@ export const en: Record<MessageKey, string> = {
     "const data = rq.response.json();\nrq.collectionVariables.set('token', data.token);\nrq.test('returns 200', () => rq.expect(rq.response.status).to.equal(200));",
   'scripts.defined': 'Script defined',
 
+  'scriptCompletion.snippet': 'snippet',
+  'scriptCompletion.secretHidden': 'Secret variable; value is not shown.',
+  'scriptCompletion.statusTest.label': 'test: status code',
+  'scriptCompletion.statusTest.info': 'Adds a test that checks the response status code.',
+  'scriptCompletion.statusTest.name': 'Status code is 200',
+  'scriptCompletion.jsonToVar.label': 'json: response to variable',
+  'scriptCompletion.jsonToVar.info': 'Writes a field of the response JSON to an environment variable.',
+  'scriptCompletion.header.label': 'header: add request header',
+  'scriptCompletion.header.info': 'Adds a header to the request being sent.',
+  'scriptCompletion.sendRequest.label': 'sendRequest: HTTP request',
+  'scriptCompletion.sendRequest.info': 'Sends an HTTP request from the script and handles the response.',
+
   'save.title': 'Save as',
   'save.name': 'Request name',
   'save.location': 'Save to',

@@ -202,6 +202,9 @@ export function DialogFrame({
     if (!top) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Kod editöründe öneri listesi açıksa Escape önce onu kapatır (CodeMirror kendi işler)
+        const editor = e.target instanceof Element ? e.target.closest('.cm-editor') : null;
+        if (editor?.querySelector('.cm-tooltip-autocomplete')) return;
         e.preventDefault();
         e.stopPropagation();
         cancelRef.current();

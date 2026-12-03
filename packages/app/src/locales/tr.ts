@@ -268,6 +268,19 @@ export const tr = {
     "const data = rq.response.json();\nrq.collectionVariables.set('token', data.token);\nrq.test('200 dondu', () => rq.expect(rq.response.status).to.equal(200));",
   'scripts.defined': 'Script tanımlı',
 
+  // Script editörü otomatik tamamlama (API açıklamaları shared/scriptApi.ts'de)
+  'scriptCompletion.snippet': 'parçacık',
+  'scriptCompletion.secretHidden': 'Gizli değişken; değer gösterilmez.',
+  'scriptCompletion.statusTest.label': 'test: durum kodu',
+  'scriptCompletion.statusTest.info': 'Yanıtın durum kodunu denetleyen bir test ekler.',
+  'scriptCompletion.statusTest.name': 'Durum kodu 200',
+  'scriptCompletion.jsonToVar.label': 'json: yanıttan değişkene',
+  'scriptCompletion.jsonToVar.info': 'Yanıt JSON\'ındaki bir alanı ortam değişkenine yazar.',
+  'scriptCompletion.header.label': 'header: istek başlığı ekle',
+  'scriptCompletion.header.info': 'Gönderilecek isteğe bir başlık ekler.',
+  'scriptCompletion.sendRequest.label': 'sendRequest: HTTP isteği',
+  'scriptCompletion.sendRequest.info': 'Script içinden bir HTTP isteği gönderir ve yanıtı işler.',
+
   // Farklı kaydet diyaloğu
   'save.title': 'Farklı kaydet',
   'save.name': 'İstek adı',

@@ -8,6 +8,7 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ### Added
 - Default headers for collections and folders: a new Headers tab in collection/folder settings; every request below inherits them. A header with the same name on a closer level (folder, then request) wins, and the request's Headers tab lists inherited headers with their source and lets you turn one off for that request.
+- Autocomplete in the pre-request and post-response script editors: `rq.` and `pm.` list the available members with a short description, `expect(…)` chains, variable names inside `get('…')` / `set('…')`, and ready-made snippets (status code test, response JSON to variable, add header, `sendRequest`).
 
 ### Fixed
 - Variables created or changed by a script are now recognised right away: `{{var}}` highlighting and the hover tooltip used to stay on the old state (showing the variable as undefined) until variables were saved by hand.

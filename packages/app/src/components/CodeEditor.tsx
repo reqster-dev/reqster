@@ -14,11 +14,13 @@ import {
   placeholder as placeholderExtension,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import type { ResolvedVariable, ScriptPhaseName } from '@reqster/shared';
 import { useEffect, useRef, useState } from 'react';
 import { basicSetup } from 'codemirror';
 import type { CodeLanguage } from '../lib/formatters';
 import { useResolvedVariables } from '../lib/resolvedVariables';
 import { useTheme } from '../lib/theme';
+import { scriptCompletion } from './scriptCompletion';
 
 const theme = EditorView.theme(
   {
@@ -79,6 +81,16 @@ const theme = EditorView.theme(
       textDecoration: 'underline dotted',
     },
     '.cm-placeholder': { color: 'var(--text-dim)' },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'Consolas, monospace', fontSize: '13px' },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+      backgroundColor: 'var(--highlight-bg)',
+      color: 'var(--highlight-text)',
+    },
+    '.cm-completionIcon': { color: 'var(--text-dim)' },
+    '.cm-completionDetail': { color: 'var(--text-dim)', fontStyle: 'normal' },
+    '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
+    '.cm-tooltip.cm-completionInfo': { padding: '6px 8px', maxWidth: '360px', whiteSpace: 'pre-wrap' },
+    '.cm-snippetField': { backgroundColor: 'var(--highlight-bg)' },
   },
 );
 
@@ -108,23 +120,23 @@ function languageExtension(language: CodeLanguage): Extension {
   }
 }
 
-// --- {{degisken}} vurgulaması: React state'i (resolvedKeys) bir StateEffect ile
-// isolate/CodeMirror durumuna aktarılır; decoration'lar buna göre yeniden hesaplanır ---
+// --- {{degisken}} vurgulaması ve script değişken önerileri: React state'i (çözümlenmiş değişkenler)
+// bir StateEffect ile CodeMirror durumuna aktarılır; decoration'lar buna göre yeniden hesaplanır ---
 const VAR_RE = /\{\{\s*([\w.-]+)\s*\}\}/g;
 
-const setResolvedKeys = StateEffect.define<Set<string>>();
-const resolvedKeysField = StateField.define<Set<string>>({
-  create: () => new Set(),
+const setResolvedVariables = StateEffect.define<Map<string, ResolvedVariable>>();
+const resolvedVariablesField = StateField.define<Map<string, ResolvedVariable>>({
+  create: () => new Map(),
   update(value, tr) {
     for (const effect of tr.effects) {
-      if (effect.is(setResolvedKeys)) return effect.value;
+      if (effect.is(setResolvedVariables)) return effect.value;
     }
     return value;
   },
 });
 
 function buildVariableDecorations(view: EditorView): DecorationSet {
-  const resolvedKeys = view.state.field(resolvedKeysField);
+  const resolved = view.state.field(resolvedVariablesField);
   const builder = new RangeSetBuilder<Decoration>();
   for (const { from, to } of view.visibleRanges) {
     const text = view.state.doc.sliceString(from, to);
@@ -133,7 +145,7 @@ function buildVariableDecorations(view: EditorView): DecorationSet {
     while ((match = VAR_RE.exec(text))) {
       const start = from + match.index;
       const end = start + match[0].length;
-      const known = resolvedKeys.has(match[1]!);
+      const known = resolved.has(match[1]!);
       builder.add(start, end, Decoration.mark({ class: known ? 'cm-var-known' : 'cm-var-unknown' }));
     }
   }
@@ -150,7 +162,7 @@ const variableHighlightPlugin = ViewPlugin.fromClass(
       if (
         update.docChanged ||
         update.viewportChanged ||
-        update.transactions.some((tr) => tr.effects.some((e) => e.is(setResolvedKeys)))
+        update.transactions.some((tr) => tr.effects.some((e) => e.is(setResolvedVariables)))
       ) {
         this.decorations = buildVariableDecorations(update.view);
       }
@@ -158,10 +170,6 @@ const variableHighlightPlugin = ViewPlugin.fromClass(
   },
   { decorations: (v) => v.decorations },
 );
-
-function variableHighlightExtension(): Extension {
-  return [resolvedKeysField, variableHighlightPlugin];
-}
 
 export interface CodeEditorProps {
   value: string;
@@ -172,6 +180,8 @@ export interface CodeEditorProps {
   /** {{var}} vurgulaması için önceliklendirilmiş değişkenlerin çözüldüğü koleksiyon bağlamı */
   collectionId?: string;
   highlightVariables?: boolean;
+  /** Verilirse JavaScript için `rq.*` / `pm.*` otomatik tamamlaması (o fazın API'si). Mount'ta okunur. */
+  scriptPhase?: ScriptPhaseName;
   minHeightPx?: number;
   className?: string;
 }
@@ -179,7 +189,8 @@ export interface CodeEditorProps {
 /**
  * CodeMirror 6 tabanlı hafif kod editörü: satır numaraları, sözdizimi vurgusu
  * (JSON/XML/JavaScript), katlama, parantez eşleştirme — `basicSetup` üzerinden.
- * Reqster'a özgü `{{var}}` vurgulaması ayrı bir ViewPlugin ile eklenir.
+ * Reqster'a özgü `{{var}}` vurgulaması ayrı bir ViewPlugin ile, script editöründe `rq.*`/`pm.*`
+ * tamamlaması `scriptCompletion.ts` ile eklenir.
  */
 export function CodeEditor({
   value,
@@ -189,6 +200,7 @@ export function CodeEditor({
   placeholder,
   collectionId,
   highlightVariables = false,
+  scriptPhase,
   minHeightPx = 120,
   className,
 }: CodeEditorProps) {
@@ -208,6 +220,7 @@ export function CodeEditor({
   const isDark = useTheme() === 'dark';
 
   const resolved = useResolvedVariables(collectionId);
+  const needsVariables = highlightVariables || scriptPhase !== undefined;
 
   // Editör yalnızca mount'ta bir kez kurulur; sonraki prop değişimleri aşağıdaki
   // efektlerle Compartment/StateEffect üzerinden senkronize edilir (cursor/undo history korunur).
@@ -233,7 +246,9 @@ export function CodeEditor({
         theme,
         darkCompartment.of(EditorView.darkTheme.of(isDark)),
         syntaxHighlighting(highlightStyle),
-        highlightVariables ? variableHighlightExtension() : [],
+        needsVariables ? resolvedVariablesField : [],
+        highlightVariables ? variableHighlightPlugin : [],
+        scriptPhase ? scriptCompletion(scriptPhase, resolvedVariablesField) : [],
         EditorView.lineWrapping,
         placeholder ? placeholderExtension(placeholder) : [],
         updateListener,
@@ -281,9 +296,9 @@ export function CodeEditor({
   }, [isDark, darkCompartment]);
 
   useEffect(() => {
-    if (!highlightVariables) return;
-    viewRef.current?.dispatch({ effects: setResolvedKeys.of(new Set(resolved.keys())) });
-  }, [resolved, highlightVariables]);
+    if (!needsVariables) return;
+    viewRef.current?.dispatch({ effects: setResolvedVariables.of(resolved) });
+  }, [resolved, needsVariables]);
 
   return (
     <div

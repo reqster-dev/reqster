@@ -34,6 +34,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
 
+      # The editor's autocomplete list must match what the script sandbox really exposes (rq.* / pm.*).
+      - name: Script API definition matches the sandbox
+        run: npm run check:script-api
+
       - name: Linux package
         run: node launcher/package.mjs --target linux-x64 --version "0.0.0-dev.$(git rev-parse --short=7 HEAD)"
 

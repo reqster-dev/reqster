@@ -59,6 +59,7 @@ export function ScriptsEditor({
         placeholder={t(current.placeholder)}
         collectionId={collectionId}
         highlightVariables
+        scriptPhase={active === 'pre' ? 'pre-request' : 'post-response'}
         minHeightPx={0}
       />
     </div>

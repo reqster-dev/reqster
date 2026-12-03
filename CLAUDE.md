@@ -27,6 +27,7 @@ npm run dev              # backend (127.0.0.1:7357) + UI (127.0.0.1:5173) birlik
 npm run dev:server       # yalnızca backend (tsx watch — dosya değişince otomatik yeniden başlar)
 npm run dev:app          # yalnızca Vite dev sunucusu (HMR)
 npm run typecheck        # tüm workspace'lerde tsc --noEmit
+npm run check:script-api # editör öneri tanımı (shared/scriptApi.ts) sandbox'taki rq.*/pm.* ile aynı mı
 npm run build            # shared → server → app sırasıyla derleme doğrulaması
 npm run build -w @reqster/app   # tek paket için (aynı kalıp diğer paketlerde de geçerli)
 npm run start             # tek port (7357): app'i build eder + server'ı statik dosyaları da sunacak şekilde başlatır
@@ -216,6 +217,11 @@ history'ye **snapshot** yazımı (secret değerler `«masked»` ile maskelenir) 
   aktarılır (`highlightVariables` prop'u `true` olan kullanımlarda). `lib/formatters.ts`daki
   `formatJson`/`formatXml` (bağımlılıksız, basit bir etiket-derinliği XML formatlayıcısı) "Beautify"
   butonu ve response body ön-formatlaması için kullanılır.
+- **Script otomatik tamamlama** (2026-12-03): `CodeEditor`'a `scriptPhase` verilince (`ScriptsEditor`) `components/scriptCompletion.ts`
+  `rq.*` / `pm.*` üyelerini, `expect(…)` zincirini, `get('…')`/`set('…')` içinde değişken adlarını (secret değeri gösterilmez) ve
+  hazır parçacıkları önerir. Öneri listesinin tek kaynağı `shared/src/scriptApi.ts` (`SCRIPT_API`, `EXPECT_CHAIN`; açıklamalar
+  orada `{ tr, en }`): **prelude/pm-compat'a üye eklenince ya da kaldırılınca bu tanım da güncellenir.** `npm run check:script-api`
+  (Node 24 ister; CI'da koşar) tanımı sandbox'taki gerçek nesne ağacıyla karşılaştırır, fark varsa kırmızıdır.
 - **i18n (tr/en)**: UI metinleri `lib/i18n.ts` (bağımlılıksız) + sözlükler `locales/tr.ts` (anahtar kaynağı) ve
   `locales/en.ts` (`Record<MessageKey, string>`, eksik/fazla anahtar typecheck'te kırmızı). Bileşende
   `const t = useT(); t('settings.title')`, `{name}` yer tutucu `t('proxy.active', { name })`, çoğul `tn(count, '…_one', '…_other')`;

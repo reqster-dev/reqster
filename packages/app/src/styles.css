@@ -1828,6 +1828,63 @@ button:focus-visible {
   line-height: 1.4;
 }
 
+/* --- Değişken öneri listesi (VariableInput, `{{` yazınca) --- */
+.var-suggest {
+  position: fixed;
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--bg-overlay);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.var-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.var-suggest-item.active {
+  background: var(--highlight-bg);
+}
+
+.var-suggest-key {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Consolas, monospace;
+  color: var(--blue);
+}
+
+.var-suggest-item.active .var-suggest-key {
+  color: var(--highlight-text);
+}
+
+.var-suggest-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Consolas, monospace;
+  color: var(--text-dim);
+}
+
+.var-suggest-item .var-scope {
+  flex-shrink: 0;
+}
+
 /* --- Bildirim --- */
 .notice {
   position: fixed;

@@ -1,21 +1,26 @@
 import type { ResolvedVariable } from '@reqster/shared';
 import { Eye, EyeOff } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '../api/client';
-import { useT, type MessageKey } from '../lib/i18n';
+import { useT } from '../lib/i18n';
 import { iconProps } from '../lib/icons';
 import { useResolvedVariables } from '../lib/resolvedVariables';
 import { useAppStore } from '../stores/appStore';
+import {
+  applySuggestion,
+  computeListPosition,
+  filterVariables,
+  findTrigger,
+  measureCharLeft,
+  optionId,
+  SCOPE_LABELS,
+  VariableSuggestList,
+  type ListPosition,
+} from './VariableSuggestions';
 
 const VAR_SPLIT = /(\{\{\s*[\w.-]+\s*\}\})/g;
 const VAR_KEY = /\{\{\s*([\w.-]+)\s*\}\}/;
-
-const SCOPE_LABELS: Record<string, MessageKey> = {
-  environment: 'varTip.scope.environment',
-  collection: 'varTip.scope.collection',
-  global: 'varTip.scope.global',
-};
 
 interface TooltipState {
   varKey: string;
@@ -61,12 +66,108 @@ export function VariableInput({
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const resolved = useResolvedVariables(collectionId);
 
+  // --- `{{` öneri listesi ---
+  const listId = useId();
+  const [focused, setFocused] = useState(false);
+  /** İmleç konumu; seçim bir aralıksa null (öneri yok) */
+  const [caret, setCaret] = useState<number | null>(null);
+  /** Escape'e basıldığındaki değer: metin değişene kadar liste yeniden açılmaz */
+  const [dismissedValue, setDismissedValue] = useState<string | null>(null);
+  /** Etkin satır, hangi sorgu için seçildiğiyle birlikte (sorgu değişince başa döner) */
+  const [active, setActive] = useState({ key: '', index: 0 });
+  const [listPos, setListPos] = useState<ListPosition | null>(null);
+  const pendingCaret = useRef<number | null>(null);
+
+  const trigger = !masked && focused && dismissedValue !== value ? findTrigger(value, caret) : null;
+  const suggestions = trigger ? filterVariables(resolved, trigger.query) : [];
+  const listOpen = trigger !== null && suggestions.length > 0;
+  const activeKey = trigger ? `${trigger.start}:${trigger.query}` : '';
+  const activeIndex =
+    active.key === activeKey ? Math.min(active.index, Math.max(0, suggestions.length - 1)) : 0;
+  const triggerStart = trigger?.start ?? null;
+
+  // Escape yalnızca o anki metin için geçerlidir: metin değişince unutulur (aynı metne geri dönülse de liste açılır)
+  useEffect(() => {
+    setDismissedValue((d) => (d !== null && d !== value ? null : d));
+  }, [value]);
+
+  // Liste kapanınca etkin satır sıfırlanır; aynı konumda yeniden açılan liste ilk satırdan başlar
+  useEffect(() => {
+    if (!listOpen) setActive({ key: '', index: 0 });
+  }, [listOpen]);
+
+  const updateCaret = (el: HTMLInputElement) => {
+    setCaret(el.selectionStart !== null && el.selectionStart === el.selectionEnd ? el.selectionStart : null);
+  };
+
   const syncScroll = () => {
     if (overlayRef.current && inputRef.current) {
       overlayRef.current.scrollLeft = inputRef.current.scrollLeft;
     }
   };
   useEffect(syncScroll, [value]);
+
+  // Seçimden sonra imleç, kontrollü değer DOM'a yazıldıktan sonra yerine konur
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    const pos = pendingCaret.current;
+    if (!el || pos === null || el.value !== value) return;
+    pendingCaret.current = null;
+    el.setSelectionRange(pos, pos);
+    syncScroll();
+  }, [value]);
+
+  const measureList = () => {
+    const input = inputRef.current;
+    const overlay = overlayRef.current;
+    if (!input || triggerStart === null) return;
+    const anchor = overlay ? measureCharLeft(overlay, triggerStart) : null;
+    setListPos(computeListPosition(input.getBoundingClientRect(), anchor));
+  };
+  const measureRef = useRef(measureList);
+  measureRef.current = measureList;
+
+  useLayoutEffect(() => {
+    if (listOpen) measureRef.current();
+  }, [listOpen, triggerStart, value]);
+
+  useEffect(() => {
+    if (!listOpen) return;
+    // Liste açılınca hover ipucu kapanır
+    setTooltip(null);
+    const remeasure = () => measureRef.current();
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('scroll', remeasure, true);
+    return () => {
+      window.removeEventListener('resize', remeasure);
+      window.removeEventListener('scroll', remeasure, true);
+    };
+  }, [listOpen]);
+
+  const pick = (key: string) => {
+    if (!trigger) return;
+    const next = applySuggestion(value, trigger, key);
+    pendingCaret.current = next.caret;
+    setCaret(next.caret);
+    onChange(next.value);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (listOpen && !e.nativeEvent.isComposing) {
+      const handled = ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(e.key);
+      if (handled) {
+        e.preventDefault();
+        e.stopPropagation();
+        const count = suggestions.length;
+        if (e.key === 'ArrowDown') setActive({ key: activeKey, index: (activeIndex + 1) % count });
+        else if (e.key === 'ArrowUp') setActive({ key: activeKey, index: (activeIndex - 1 + count) % count });
+        else if (e.key === 'Escape') setDismissedValue(value);
+        else pick(suggestions[activeIndex]!.key);
+        return;
+      }
+    }
+    onKeyDown?.(e);
+  };
 
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -92,11 +193,30 @@ export function VariableInput({
         value={value}
         placeholder={placeholder}
         spellCheck={false}
-        onChange={(e) => onChange(e.target.value)}
-        onScroll={syncScroll}
-        onKeyDown={onKeyDown}
+        role={listOpen ? 'combobox' : undefined}
+        aria-expanded={listOpen ? true : undefined}
+        aria-controls={listOpen ? listId : undefined}
+        aria-autocomplete={listOpen ? 'list' : undefined}
+        aria-activedescendant={listOpen ? optionId(listId, activeIndex) : undefined}
+        onChange={(e) => {
+          updateCaret(e.target);
+          onChange(e.target.value);
+        }}
+        onSelect={(e) => updateCaret(e.currentTarget)}
+        onScroll={() => {
+          syncScroll();
+          if (listOpen) measureList();
+        }}
+        onKeyDown={handleKeyDown}
         onPaste={onPaste}
-        onBlur={onBlur}
+        onFocus={(e) => {
+          setFocused(true);
+          updateCaret(e.currentTarget);
+        }}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
       />
       {!masked && (
         <div className="vi-overlay" ref={overlayRef} aria-hidden>
@@ -118,7 +238,18 @@ export function VariableInput({
           })}
         </div>
       )}
+      {listOpen && listPos && (
+        <VariableSuggestList
+          id={listId}
+          items={suggestions}
+          activeIndex={activeIndex}
+          position={listPos}
+          onHover={(index) => setActive({ key: activeKey, index })}
+          onPick={(item) => pick(item.key)}
+        />
+      )}
       {tooltip &&
+        !listOpen &&
         createPortal(
           <VariableTooltip
             varKey={tooltip.varKey}

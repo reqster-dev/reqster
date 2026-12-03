@@ -10,6 +10,7 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 ### Eklendi
 - Koleksiyon ve klasörlerde varsayılan header: ayarlardaki yeni Headers sekmesinde tanımlanır, alttaki her istek devralır. Aynı adlı header'da en yakın düzey (klasör, sonra istek) kazanır; isteğin Headers sekmesi devralınanları kaynağıyla gösterir ve istek bazında kapatılabilir.
 - Script editöründe otomatik tamamlama: `rq.` ve `pm.` yazınca kullanılabilir üyeler kısa açıklamalarıyla, `expect(…)` zinciri, `get('…')` / `set('…')` içinde değişken adları ve hazır parçacıklar (durum kodu testi, yanıt JSON'ından değişkene, başlık ekleme, `sendRequest`) önerilir.
+- Tek satırlık alanlarda (URL, params, headers, form alanları, auth) değişken önerisi: `{{` yazınca kullanılabilir değişkenler kapsamı ve değeriyle listelenir (secret değerler maskeli kalır); ok tuşları ya da fareyle seçilir, Enter/Tab ile yerleştirilir.
 
 ### Düzeltildi
 - Script'in oluşturduğu ya da değiştirdiği değişken artık hemen tanınıyor: `{{değişken}}` vurgusu ve üzerine gelince açılan ipucu, değişkenler elle kaydedilene kadar eski durumda kalıyor (değişkeni tanımsız gösteriyor) idi.

@@ -423,6 +423,7 @@ export const tr = {
   'varTip.addToScope': '{scope} kapsamına ekle',
   'varTip.updated': '{{{key}}} güncellendi',
   'varTip.added': '{{{key}}} {scope} kapsamına eklendi',
+  'varSuggest.label': 'Değişken önerileri',
   'varTip.undefinedHint':
     'Bu değişken hiçbir kapsamda tanımlı değil; istek bu haliyle gönderilirse ifade çözülmeden gider.',
 

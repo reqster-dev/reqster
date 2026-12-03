@@ -205,6 +205,8 @@ export function DialogFrame({
         // Kod editöründe öneri listesi açıksa Escape önce onu kapatır (CodeMirror kendi işler)
         const editor = e.target instanceof Element ? e.target.closest('.cm-editor') : null;
         if (editor?.querySelector('.cm-tooltip-autocomplete')) return;
+        // Açık öneri listeli combobox (VariableInput) da Escape'i önce kendisi işler
+        if (e.target instanceof Element && e.target.matches('[role="combobox"][aria-expanded="true"]')) return;
         e.preventDefault();
         e.stopPropagation();
         cancelRef.current();

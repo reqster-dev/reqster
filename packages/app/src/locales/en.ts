@@ -399,6 +399,7 @@ export const en: Record<MessageKey, string> = {
   'varTip.addToScope': 'Add to {scope} scope',
   'varTip.updated': '{{{key}}} updated',
   'varTip.added': '{{{key}}} added to {scope} scope',
+  'varSuggest.label': 'Variable suggestions',
   'varTip.undefinedHint':
     'This variable is not defined in any scope; if the request is sent as is, the expression goes out unresolved.',
 

@@ -199,6 +199,10 @@ history'ye **snapshot** yazımı (secret değerler `«masked»` ile maskelenir) 
   Çözümlenmiş değişkenleri `GET /api/variables/resolved?collectionId=` endpoint'inden alır ve
   modül seviyesinde önbellekler; önbellek anahtarının parçası store'daki `variablesVersion` sayacıdır.
   **Değişkenleri değiştiren her yeni akış `bumpVariablesVersion()` çağırmalıdır**, yoksa vurgular bayatlar.
+  `{{` yazınca aynı listeden **öneri** açılır (`components/VariableSuggestions.tsx`: tetik, süzme, yerleştirme, konum; liste
+  `document.body`'ye portal). Liste açıkken ↑/↓/Enter/Tab/Escape üst bileşenin `onKeyDown`'ına gitmez (URL kutusunda Enter
+  göndermez); input o sırada `role="combobox" aria-expanded="true"` taşır ve `Dialog`'un Escape dinleyicisi bunu (ve açık
+  CodeMirror öneri listesini) görünce diyaloğu kapatmaz. Secret değer listede maskelidir, DOM'a yazılmaz; `masked` alanda öneri yok.
 - Sol panelden istek açma: aynı `requestId`'ye sahip sekme varsa odaklanır; aktif sekme hiç
   dokunulmamış boş taslaksa yeni istek onun yerine açılır. İstek silinince sekmesi kapanmaz,
   kayıt bağı koparılıp kayıtsız taslağa dönüşür.

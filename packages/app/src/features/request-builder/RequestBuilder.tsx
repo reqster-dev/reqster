@@ -9,6 +9,7 @@ import { isCurlCommand, pasteCurlIntoTab } from '../import/CurlImportDialog';
 import { AuthEditor } from './AuthEditor';
 import { BodyEditor } from './BodyEditor';
 import { CurlCopyMenu } from './CurlCopyMenu';
+import { InheritedHeaders, useInheritedHeaders } from './InheritedHeaders';
 import { saveActiveTab, saveActiveTabAs } from './SaveRequestDialog';
 import { ScriptsEditor } from './ScriptsEditor';
 
@@ -30,6 +31,7 @@ export function RequestBuilder() {
   const [section, setSection] = useState<Tab>('params');
   const t = useT();
   const { draft, dirty, executing } = tab;
+  const inheritedCount = useInheritedHeaders(draft).length;
   // URL kutusu taban + etkin param'lardan türetilir. Yazarken ham metin
   // tutulur: `?a` / sondaki `&` gibi türetilmişten farklı ama aynı anlama gelen metin
   // korunur ki imleç zıplamasın. Ham metin draft'la artık eşleşmiyorsa (tablo değişti,
@@ -109,7 +111,7 @@ export function RequestBuilder() {
         {(
           [
             ['params', `${t('request.tab.params')}${countEnabled(draft.params)}`],
-            ['headers', `${t('request.tab.headers')}${countEnabled(draft.headers)}`],
+            ['headers', `${t('request.tab.headers')}${countEnabled(draft.headers, inheritedCount)}`],
             [
               'body',
               <>
@@ -157,12 +159,15 @@ export function RequestBuilder() {
           />
         )}
         {section === 'headers' && (
-          <KeyValueEditor
-            items={draft.headers}
-            onChange={(headers) => updateDraft({ headers })}
-            keyPlaceholder={t('request.headers.keyPlaceholder')}
-            collectionId={draft.collectionId}
-          />
+          <>
+            <InheritedHeaders draft={draft} onChange={(headers) => updateDraft({ headers })} />
+            <KeyValueEditor
+              items={draft.headers}
+              onChange={(headers) => updateDraft({ headers })}
+              keyPlaceholder={t('request.headers.keyPlaceholder')}
+              collectionId={draft.collectionId}
+            />
+          </>
         )}
         {section === 'body' && (
           <BodyEditor
@@ -192,7 +197,7 @@ export function RequestBuilder() {
   );
 }
 
-function countEnabled(items: Array<{ enabled: boolean; key: string }>): string {
-  const n = items.filter((i) => i.enabled && i.key.trim() !== '').length;
+function countEnabled(items: Array<{ enabled: boolean; key: string }>, extra = 0): string {
+  const n = items.filter((i) => i.enabled && i.key.trim() !== '').length + extra;
   return n > 0 ? ` (${n})` : '';
 }

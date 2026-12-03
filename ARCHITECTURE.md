@@ -53,7 +53,9 @@ Layers, from the outside in:
 
 ### One request, end to end (`engine/executor.ts`)
 
-1. Resolve the request → folder(s) → collection chain once.
+1. Resolve the request → folder(s) → collection chain once. Headers defined on the collection and folders are merged
+   into the request's own list here (`mergeInheritedHeaders` in `shared`: the closest level wins by name, a disabled row
+   switches an inherited header off), so scripts see them.
 2. Run pre-request scripts from the collection down to the request. A failing script stops the request.
 3. Resolve inherited auth, then interpolate `{{variables}}` (environment → collection → global). This happens after
    the scripts so their changes are visible.

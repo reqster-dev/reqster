@@ -221,6 +221,9 @@ export const tr = {
   'request.tab.scripts': 'Scripts',
   'request.tab.hasContent': 'İçerik var',
   'request.params.keyPlaceholder': 'param',
+  'request.headers.inherited': 'Devralınan',
+  'request.headers.inherited.disable': 'Bu istekte gönderme',
+  'request.headers.inherited.source': 'Kaynak: {name}',
   'request.headers.keyPlaceholder': 'Header-Adı',
 
   // Auth düzenleyici
@@ -346,13 +349,14 @@ export const tr = {
   'hierarchy.title.collection': 'Koleksiyon ayarları — {name}',
   'hierarchy.title.folder': 'Klasör ayarları — {name}',
   'hierarchy.discard.title': 'Değişiklikler kaydedilmedi',
-  'hierarchy.discard.message': 'Genel, Auth ve Scripts sekmelerindeki kaydedilmemiş değişiklikler kaybolacak.',
+  'hierarchy.discard.message': 'Genel, Auth, Headers ve Scripts sekmelerindeki kaydedilmemiş değişiklikler kaybolacak.',
   'hierarchy.discard.confirm': 'Vazgeç ve kapat',
   'hierarchy.discard.cancel': 'Düzenlemeye dön',
   'hierarchy.nameRequired': 'Ad boş bırakılamaz',
   'hierarchy.section.aria': 'Ayar bölümü',
   'hierarchy.tab.general': 'Genel',
   'hierarchy.tab.auth': 'Auth',
+  'hierarchy.tab.headers': 'Headers',
   'hierarchy.tab.scripts': 'Scripts',
   'hierarchy.tab.variables': 'Değişkenler',
   'hierarchy.defined': 'Tanımlı',
@@ -362,6 +366,10 @@ export const tr = {
   'hierarchy.auth.hint.collection': 'Auth\'u "Üstten devral" olan klasör ve istekler bunu kullanır.',
   'hierarchy.auth.hint.folder':
     '"Üstten devral": üst klasörün ya da koleksiyonun auth\'u kullanılır. Alt klasör ve istekler bu ayarı devralır.',
+  'hierarchy.headers.hint.collection':
+    'Bu koleksiyondaki her istekle gönderilir. Klasörde ya da istekte aynı adlı header varsa o kazanır.',
+  'hierarchy.headers.hint.folder':
+    'Bu klasördeki (alt klasörler dahil) her istekle gönderilir. Aynı adlı satır üstten geleni ezer; işareti kaldırılmış satır üstten gelen header\'ı bu klasörde kapatır.',
   'hierarchy.scripts.hint.collection':
     'Bu koleksiyondaki her istekte çalışır: pre-request istekten önce, post-response istekten sonra.',
   'hierarchy.scripts.hint.folder': 'Bu klasördeki (alt klasörler dahil) her istekte çalışır.',

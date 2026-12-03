@@ -783,6 +783,38 @@ button:focus-visible {
   visibility: hidden;
 }
 
+/* Koleksiyon/klasörden devralınan başlıklar (salt-okunur satırlar) */
+.kv-inherited {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kv-inherited-title {
+  color: var(--text-dim);
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.kv-inherited input[readonly] {
+  color: var(--text-dim);
+}
+
+.kv-inherited .kv-value {
+  flex: 1;
+  min-width: 0;
+}
+
+.kv-inherited-source {
+  flex: 0 0 auto;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
 /* --- Body / Auth --- */
 .body-editor {
   padding: 8px 0;

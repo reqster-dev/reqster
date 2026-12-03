@@ -1,4 +1,4 @@
-import type { AuthConfig, CollectionModel } from '@reqster/shared';
+import type { AuthConfig, KeyValueItem, CollectionModel } from '@reqster/shared';
 import { getDb } from '../connection.js';
 import { newId } from '../ids.js';
 
@@ -10,8 +10,14 @@ interface Row {
   pre_request_script: string | null;
   post_response_script: string | null;
   auth_json: string | null;
+  headers_json: string | null;
   created_at: number;
   updated_at: number;
+}
+
+/** Boş liste NULL yazılır */
+function headersJson(headers: KeyValueItem[] | undefined): string | null {
+  return headers && headers.length > 0 ? JSON.stringify(headers) : null;
 }
 
 function toModel(r: Row): CollectionModel {
@@ -23,6 +29,7 @@ function toModel(r: Row): CollectionModel {
     preRequestScript: r.pre_request_script,
     postResponseScript: r.post_response_script,
     auth: r.auth_json ? (JSON.parse(r.auth_json) as AuthConfig) : null,
+    headers: r.headers_json ? (JSON.parse(r.headers_json) as KeyValueItem[]) : [],
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -45,6 +52,7 @@ export interface CreateCollectionInput {
   name: string;
   description?: string | null;
   auth?: AuthConfig | null;
+  headers?: KeyValueItem[];
   preRequestScript?: string | null;
   postResponseScript?: string | null;
 }
@@ -55,8 +63,8 @@ export function createCollection(input: CreateCollectionInput): CollectionModel 
   getDb()
     .prepare(
       `INSERT INTO collections
-         (id, workspace_id, name, description, pre_request_script, post_response_script, auth_json, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, workspace_id, name, description, pre_request_script, post_response_script, auth_json, headers_json, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       id,
@@ -66,6 +74,7 @@ export function createCollection(input: CreateCollectionInput): CollectionModel 
       input.preRequestScript ?? null,
       input.postResponseScript ?? null,
       input.auth ? JSON.stringify(input.auth) : null,
+      headersJson(input.headers),
       now,
       now,
     );
@@ -78,6 +87,7 @@ export interface UpdateCollectionInput {
   preRequestScript?: string | null;
   postResponseScript?: string | null;
   auth?: AuthConfig | null;
+  headers?: KeyValueItem[];
 }
 
 /** Yalnızca verilen alanları günceller (`undefined` = dokunma, `null` = temizle). */
@@ -93,6 +103,7 @@ export function updateCollection(id: string, patch: UpdateCollectionInput): Coll
   if (patch.preRequestScript !== undefined) add('pre_request_script', patch.preRequestScript);
   if (patch.postResponseScript !== undefined) add('post_response_script', patch.postResponseScript);
   if (patch.auth !== undefined) add('auth_json', patch.auth ? JSON.stringify(patch.auth) : null);
+  if (patch.headers !== undefined) add('headers_json', headersJson(patch.headers));
   if (sets.length === 0) return getCollection(id);
   add('updated_at', Date.now());
   getDb()

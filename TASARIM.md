@@ -128,6 +128,14 @@ reqster/
 
 ### 4.1 Koleksiyonlar ve İstekler
 
+> **Devralınan başlıklar (0004, 2026-12-03):** `collections` ve `folders` tablolarında `headers_json` (istekteki başlık listesiyle
+> aynı biçim; NULL = yok). Gönderilecek liste `shared` `mergeInheritedHeaders` ile kurulur: koleksiyon → klasör(ler) → istek,
+> ad büyük/küçük harf duyarsız karşılaştırılır, **en yakın düzeydeki satır kazanır; kapalı satır üstten geleni o düzeyde kapatır**
+> (ayrı bir "hariç tut" alanı yerine: istekte zaten var olan veri biçimi yetiyor). Birleştirme pre-request script zincirinden
+> ÖNCE yapılır ki script devralınanı görsün ve değiştirebilsin; cURL kopyalama aynı listeyi kullanır. Postman biçiminde düzey
+> başlığı olmadığı için dışa aktarımda (paylaşım paketi dahil) devralınan başlıklar her isteğin kendi listesine gömülür:
+> davranış korunur, düzey tanımı korunmaz.
+
 ```sql
 CREATE TABLE workspaces (
     id          TEXT PRIMARY KEY,

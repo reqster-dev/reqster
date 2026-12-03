@@ -9,7 +9,7 @@ import type {
   ReqsterBundle,
   VariableModel,
 } from '@reqster/shared';
-import { BUNDLE_FORMAT } from '@reqster/shared';
+import { BUNDLE_FORMAT, mergeInheritedHeaders } from '@reqster/shared';
 import { randomUUID } from 'node:crypto';
 import { getCollection, listCollections } from '../db/repositories/collections.js';
 import { getEnvironment, listEnvironments } from '../db/repositories/environments.js';
@@ -275,10 +275,14 @@ function convertVariable(v: VariableModel, includeSecrets: boolean): PmExportVar
   return out;
 }
 
-function convertRequest(r: RequestModel): PmExportItem {
+/**
+ * Postman'de koleksiyon/klasör düzeyinde başlık yoktur: devralınan başlıklar (`levels`, kökten yaprağa)
+ * isteğin kendi listesine gömülür ki dışa aktarılan istek aynı başlıklarla gitsin.
+ */
+function convertRequest(r: RequestModel, levels: KeyValueItem[][]): PmExportItem {
   const request: PmExportRequest = {
     method: r.method,
-    header: keyValues(r.headers),
+    header: keyValues(mergeInheritedHeaders(levels, r.headers)),
     url: convertUrl(r.url, r.params),
   };
   const body = convertBody(r.body);
@@ -298,6 +302,7 @@ function buildItems(
   parentId: string | null,
   folders: FolderModel[],
   requests: RequestModel[],
+  levels: KeyValueItem[][],
 ): PmExportItem[] {
   type Entry = { sortOrder: number; createdAt: number; item: PmExportItem };
   const entries: Entry[] = [];
@@ -305,7 +310,7 @@ function buildItems(
     if (f.parentId !== parentId) continue;
     const item: PmExportItem = { name: f.name };
     if (f.description != null) item.description = f.description;
-    item.item = buildItems(f.id, folders, requests);
+    item.item = buildItems(f.id, folders, requests, [...levels, f.headers]);
     const auth = convertAuth(f.auth);
     if (auth) item.auth = auth;
     const event = convertEvents(f.preRequestScript, f.postResponseScript);
@@ -314,7 +319,7 @@ function buildItems(
   }
   for (const r of requests) {
     if (r.folderId !== parentId) continue;
-    entries.push({ sortOrder: r.sortOrder, createdAt: r.createdAt, item: convertRequest(r) });
+    entries.push({ sortOrder: r.sortOrder, createdAt: r.createdAt, item: convertRequest(r, levels) });
   }
   entries.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt);
   return entries.map((e) => e.item);
@@ -335,7 +340,9 @@ export function exportCollection(collectionId: string, options: ExportSecretsOpt
 
   const out: PostmanCollectionV21 = {
     info: { _postman_id: randomUUID(), name: collection.name, schema: POSTMAN_V21_SCHEMA },
-    item: buildItems(null, listFoldersByCollection(collection.id), listRequestsByCollection(collection.id)),
+    item: buildItems(null, listFoldersByCollection(collection.id), listRequestsByCollection(collection.id), [
+      collection.headers,
+    ]),
   };
   if (collection.description != null) out.info.description = collection.description;
   const auth = convertAuth(collection.auth);

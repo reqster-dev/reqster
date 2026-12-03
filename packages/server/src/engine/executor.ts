@@ -11,7 +11,7 @@ import {
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { request as undiciRequest } from 'undici';
-import { getFolderChainLeafToRoot, resolveEffectiveAuth } from '../core/hierarchy.js';
+import { getFolderChainLeafToRoot, resolveEffectiveAuth, resolveEffectiveHeaders } from '../core/hierarchy.js';
 import { buildResolver, collectSecretValues } from '../core/variables/resolve.js';
 import { getCollection } from '../db/repositories/collections.js';
 import { insertHistory, pruneHistory } from '../db/repositories/history.js';
@@ -94,7 +94,8 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
     {
       method: input.method,
       url: input.url,
-      headers: input.headers,
+      // Devralınan başlıklar script'lerden önce eklenir: script onları görür, değiştirebilir
+      headers: resolveEffectiveHeaders(input.headers, folderChainLeafToRoot, collection),
       params: input.params,
       body: input.body,
     },

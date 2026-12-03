@@ -1,4 +1,4 @@
-import type { AuthConfig, CollectionModel, FolderModel } from '@reqster/shared';
+import { mergeInheritedHeaders, type AuthConfig, type CollectionModel, type FolderModel, type KeyValueItem } from '@reqster/shared';
 import { getFolder } from '../db/repositories/folders.js';
 
 /**
@@ -32,4 +32,17 @@ export function resolveEffectiveAuth(
     if (folder.auth) return folder.auth;
   }
   return collection?.auth ?? null;
+}
+
+/**
+ * Devralınan başlıklar (koleksiyon → klasör zinciri) + isteğin kendi satırları; aynı adlı satırda
+ * en yakın düzey kazanır, kapalı satır üstten geleni kapatır (`shared` `mergeInheritedHeaders`).
+ */
+export function resolveEffectiveHeaders(
+  own: KeyValueItem[],
+  folderChainLeafToRoot: FolderModel[],
+  collection: CollectionModel | null | undefined,
+): KeyValueItem[] {
+  const levels = [collection?.headers ?? [], ...[...folderChainLeafToRoot].reverse().map((f) => f.headers)];
+  return mergeInheritedHeaders(levels, own);
 }

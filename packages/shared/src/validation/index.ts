@@ -86,6 +86,7 @@ export const hierarchyPatchSchema = z
     preRequestScript: z.string().nullable().optional(),
     postResponseScript: z.string().nullable().optional(),
     auth: authConfigSchema.nullable().optional(),
+    headers: z.array(keyValueItemSchema).optional(),
   })
   .strict();
 export type HierarchyPatch = z.infer<typeof hierarchyPatchSchema>;

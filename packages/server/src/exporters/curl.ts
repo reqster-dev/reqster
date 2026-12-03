@@ -1,5 +1,5 @@
 import type { CurlExportInput, CurlExportResult, CurlShell, KeyValueItem } from '@reqster/shared';
-import { getFolderChainLeafToRoot, resolveEffectiveAuth } from '../core/hierarchy.js';
+import { getFolderChainLeafToRoot, resolveEffectiveAuth, resolveEffectiveHeaders } from '../core/hierarchy.js';
 import { buildResolver, collectSecretValues } from '../core/variables/resolve.js';
 import { getCollection } from '../db/repositories/collections.js';
 import { getRequest } from '../db/repositories/requests.js';
@@ -9,7 +9,7 @@ import { msg } from '../i18n/context.js';
 
 /**
  * İstek taslağını cURL komutuna çevirir. Gönderilecek isteği executor ile aynı
- * kurallarla kurar (devralınan auth, yalnızca etkin satırlar, GET/HEAD'de gövde yok) ama pre-request
+ * kurallarla kurar (devralınan auth ve başlıklar, yalnızca etkin satırlar, GET/HEAD'de gövde yok) ama pre-request
  * script çalıştırmaz. `resolveVariables=false` iken `{{var}}` olduğu gibi kalır.
  */
 export function exportCurl(input: CurlExportInput): CurlExportResult {
@@ -26,7 +26,9 @@ export function exportCurl(input: CurlExportInput): CurlExportResult {
   const ctx = createContext(resolver);
   const v = (s: string) => interpolate(s, ctx);
 
-  const headers: Array<[string, string]> = enabled(input.headers).map((h) => [v(h.key), v(h.value)]);
+  const headers: Array<[string, string]> = enabled(
+    resolveEffectiveHeaders(input.headers, folders, collection),
+  ).map((h) => [v(h.key), v(h.value)]);
   const query: Array<[string, string]> = enabled(input.params).map((p) => [v(p.key), v(p.value)]);
   let user: string | null = null;
 

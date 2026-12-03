@@ -45,6 +45,7 @@ export function duplicateCollection(id: string): CollectionModel | null {
       name: copyName(src.name, listCollections(src.workspaceId).map((c) => c.name)),
       description: src.description,
       auth: src.auth,
+      headers: src.headers,
       preRequestScript: src.preRequestScript,
       postResponseScript: src.postResponseScript,
     });
@@ -84,6 +85,7 @@ function copyFolderTree(src: FolderModel, collectionId: string, parentId: string
     name,
     description: src.description,
     auth: src.auth,
+    headers: src.headers,
     preRequestScript: src.preRequestScript,
     postResponseScript: src.postResponseScript,
     sortOrder: src.sortOrder,

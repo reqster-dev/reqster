@@ -1,4 +1,4 @@
-import type { AuthConfig, FolderModel } from '@reqster/shared';
+import type { AuthConfig, KeyValueItem, FolderModel } from '@reqster/shared';
 import { getDb } from '../connection.js';
 import { newId } from '../ids.js';
 
@@ -11,9 +11,15 @@ interface Row {
   pre_request_script: string | null;
   post_response_script: string | null;
   auth_json: string | null;
+  headers_json: string | null;
   sort_order: number;
   created_at: number;
   updated_at: number;
+}
+
+/** Boş liste NULL yazılır */
+function headersJson(headers: KeyValueItem[] | undefined): string | null {
+  return headers && headers.length > 0 ? JSON.stringify(headers) : null;
 }
 
 function toModel(r: Row): FolderModel {
@@ -26,6 +32,7 @@ function toModel(r: Row): FolderModel {
     preRequestScript: r.pre_request_script,
     postResponseScript: r.post_response_script,
     auth: r.auth_json ? (JSON.parse(r.auth_json) as AuthConfig) : null,
+    headers: r.headers_json ? (JSON.parse(r.headers_json) as KeyValueItem[]) : [],
     sortOrder: r.sort_order,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -50,6 +57,7 @@ export interface CreateFolderInput {
   name: string;
   description?: string | null;
   auth?: AuthConfig | null;
+  headers?: KeyValueItem[];
   preRequestScript?: string | null;
   postResponseScript?: string | null;
   sortOrder?: number;
@@ -61,8 +69,8 @@ export function createFolder(input: CreateFolderInput): FolderModel {
   getDb()
     .prepare(
       `INSERT INTO folders
-         (id, collection_id, parent_id, name, description, pre_request_script, post_response_script, auth_json, sort_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, collection_id, parent_id, name, description, pre_request_script, post_response_script, auth_json, headers_json, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       id,
@@ -73,6 +81,7 @@ export function createFolder(input: CreateFolderInput): FolderModel {
       input.preRequestScript ?? null,
       input.postResponseScript ?? null,
       input.auth ? JSON.stringify(input.auth) : null,
+      headersJson(input.headers),
       input.sortOrder ?? 0,
       now,
       now,
@@ -86,6 +95,7 @@ export interface UpdateFolderInput {
   preRequestScript?: string | null;
   postResponseScript?: string | null;
   auth?: AuthConfig | null;
+  headers?: KeyValueItem[];
 }
 
 /** Yalnızca verilen alanları günceller (`undefined` = dokunma, `null` = temizle). */
@@ -101,6 +111,7 @@ export function updateFolder(id: string, patch: UpdateFolderInput): FolderModel 
   if (patch.preRequestScript !== undefined) add('pre_request_script', patch.preRequestScript);
   if (patch.postResponseScript !== undefined) add('post_response_script', patch.postResponseScript);
   if (patch.auth !== undefined) add('auth_json', patch.auth ? JSON.stringify(patch.auth) : null);
+  if (patch.headers !== undefined) add('headers_json', headersJson(patch.headers));
   if (sets.length === 0) return getFolder(id);
   add('updated_at', Date.now());
   getDb()

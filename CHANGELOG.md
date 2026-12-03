@@ -6,6 +6,9 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Added
+- Default headers for collections and folders: a new Headers tab in collection/folder settings; every request below inherits them. A header with the same name on a closer level (folder, then request) wins, and the request's Headers tab lists inherited headers with their source and lets you turn one off for that request.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

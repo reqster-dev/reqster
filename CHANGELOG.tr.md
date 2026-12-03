@@ -7,6 +7,9 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Eklendi
+- Koleksiyon ve klasörlerde varsayılan header: ayarlardaki yeni Headers sekmesinde tanımlanır, alttaki her istek devralır. Aynı adlı header'da en yakın düzey (klasör, sonra istek) kazanır; isteğin Headers sekmesi devralınanları kaynağıyla gösterir ve istek bazında kapatılabilir.
+
 ## [1.2.0] - 2026-11-30
 
 ### Eklendi

@@ -209,6 +209,9 @@ export const en: Record<MessageKey, string> = {
   'request.tab.scripts': 'Scripts',
   'request.tab.hasContent': 'Has content',
   'request.params.keyPlaceholder': 'param',
+  'request.headers.inherited': 'Inherited',
+  'request.headers.inherited.disable': 'Do not send with this request',
+  'request.headers.inherited.source': 'Source: {name}',
   'request.headers.keyPlaceholder': 'Header-Name',
 
   'auth.inherit': 'Inherit from parent',
@@ -327,13 +330,14 @@ export const en: Record<MessageKey, string> = {
   'hierarchy.title.collection': 'Collection settings — {name}',
   'hierarchy.title.folder': 'Folder settings — {name}',
   'hierarchy.discard.title': 'Unsaved changes',
-  'hierarchy.discard.message': 'Unsaved changes in the General, Auth and Scripts tabs will be lost.',
+  'hierarchy.discard.message': 'Unsaved changes in the General, Auth, Headers and Scripts tabs will be lost.',
   'hierarchy.discard.confirm': 'Discard and close',
   'hierarchy.discard.cancel': 'Keep editing',
   'hierarchy.nameRequired': 'Name cannot be empty',
   'hierarchy.section.aria': 'Settings section',
   'hierarchy.tab.general': 'General',
   'hierarchy.tab.auth': 'Auth',
+  'hierarchy.tab.headers': 'Headers',
   'hierarchy.tab.scripts': 'Scripts',
   'hierarchy.tab.variables': 'Variables',
   'hierarchy.defined': 'Defined',
@@ -343,6 +347,10 @@ export const en: Record<MessageKey, string> = {
   'hierarchy.auth.hint.collection': 'Folders and requests whose auth is "Inherit from parent" use this.',
   'hierarchy.auth.hint.folder':
     '"Inherit from parent": the parent folder\'s or collection\'s auth is used. Subfolders and requests inherit this setting.',
+  'hierarchy.headers.hint.collection':
+    'Sent with every request in this collection. A header with the same name on a folder or request wins.',
+  'hierarchy.headers.hint.folder':
+    'Sent with every request in this folder, subfolders included. A row with the same name overrides the inherited one; an unchecked row turns the inherited header off for this folder.',
   'hierarchy.scripts.hint.collection':
     'Runs for every request in this collection: pre-request before the request, post-response after it.',
   'hierarchy.scripts.hint.folder': 'Runs for every request in this folder (including subfolders).',

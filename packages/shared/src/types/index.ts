@@ -48,6 +48,8 @@ export interface CollectionModel {
   postResponseScript: string | null;
   /** null = auth yok */
   auth: AuthConfig | null;
+  /** Alt isteklerin devraldığı varsayılan başlıklar */
+  headers: KeyValueItem[];
   createdAt: number;
   updatedAt: number;
 }
@@ -61,6 +63,8 @@ export interface FolderModel {
   preRequestScript: string | null;
   postResponseScript: string | null;
   auth: AuthConfig | null;
+  /** Alt klasör ve isteklerin devraldığı başlıklar; aynı adlı satır üst düzeydekini ezer */
+  headers: KeyValueItem[];
   sortOrder: number;
   createdAt: number;
   updatedAt: number;

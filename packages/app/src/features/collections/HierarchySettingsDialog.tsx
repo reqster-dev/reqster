@@ -1,5 +1,6 @@
-import type { AuthConfig, CollectionModel, FolderModel, HierarchyPatch } from '@reqster/shared';
+import type { AuthConfig, CollectionModel, FolderModel, HierarchyPatch, KeyValueItem } from '@reqster/shared';
 import { useEffect, useState, type KeyboardEvent } from 'react';
+import { KeyValueEditor } from '../../components/KeyValueEditor';
 import { T } from '../../components/T';
 import { t, useT, type MessageKey } from '../../lib/i18n';
 import { useAppStore } from '../../stores/appStore';
@@ -10,7 +11,7 @@ import { ScriptsEditor } from '../request-builder/ScriptsEditor';
 
 type Target = { kind: 'collection'; model: CollectionModel } | { kind: 'folder'; model: FolderModel };
 
-type SettingsTab = 'general' | 'auth' | 'scripts' | 'variables';
+type SettingsTab = 'general' | 'auth' | 'headers' | 'scripts' | 'variables';
 
 /** Diyalog içindeki yerel taslak; `null` metinler boş dize olarak tutulur */
 interface SettingsDraft {
@@ -19,14 +20,15 @@ interface SettingsDraft {
   preRequestScript: string;
   postResponseScript: string;
   auth: AuthConfig | null;
+  headers: KeyValueItem[];
 }
 
-/** Koleksiyon ayarları (Genel, Auth, Scripts, Değişkenler); alt istekler bunları devralır */
+/** Koleksiyon ayarları (Genel, Auth, Headers, Scripts, Değişkenler); alt istekler bunları devralır */
 export function openCollectionSettings(collection: CollectionModel): void {
   open({ kind: 'collection', model: collection });
 }
 
-/** Klasör ayarları (Genel, Auth, Scripts); alt klasör ve istekler bunları devralır */
+/** Klasör ayarları (Genel, Auth, Headers, Scripts); alt klasör ve istekler bunları devralır */
 export function openFolderSettings(folder: FolderModel): void {
   open({ kind: 'folder', model: folder });
 }
@@ -62,6 +64,7 @@ function toDraft(model: CollectionModel | FolderModel): SettingsDraft {
     preRequestScript: model.preRequestScript ?? '',
     postResponseScript: model.postResponseScript ?? '',
     auth: model.auth,
+    headers: model.headers,
   };
 }
 
@@ -80,6 +83,7 @@ function buildPatch(initial: SettingsDraft, draft: SettingsDraft): HierarchyPatc
     patch.postResponseScript = draft.postResponseScript || null;
   }
   if (JSON.stringify(draft.auth) !== JSON.stringify(initial.auth)) patch.auth = draft.auth;
+  if (JSON.stringify(draft.headers) !== JSON.stringify(initial.headers)) patch.headers = draft.headers;
   return patch;
 }
 
@@ -119,6 +123,11 @@ function HierarchySettings({
   const tabs: Array<{ key: SettingsTab; label: string; filled: boolean }> = [
     { key: 'general', label: t('hierarchy.tab.general'), filled: false },
     { key: 'auth', label: t('hierarchy.tab.auth'), filled: draft.auth !== null },
+    {
+      key: 'headers',
+      label: t('hierarchy.tab.headers'),
+      filled: draft.headers.some((h) => h.key.trim() !== ''),
+    },
     {
       key: 'scripts',
       label: t('hierarchy.tab.scripts'),
@@ -211,6 +220,20 @@ function HierarchySettings({
               auth={draft.auth}
               onChange={(auth) => edit({ auth })}
               inheritable={!isCollection}
+              collectionId={collectionId}
+            />
+          </>
+        )}
+
+        {tab === 'headers' && (
+          <>
+            <p className="hint">
+              {isCollection ? t('hierarchy.headers.hint.collection') : t('hierarchy.headers.hint.folder')}
+            </p>
+            <KeyValueEditor
+              items={draft.headers}
+              onChange={(headers) => edit({ headers })}
+              keyPlaceholder={t('request.headers.keyPlaceholder')}
               collectionId={collectionId}
             />
           </>

@@ -473,6 +473,12 @@ connector'a değil isteğin `AsyncLocalStorage` bağlamına bağlanır (`withPro
   tek menü (Ortam yok / ortamlar / Ortamlar… / Değişkenler…), Ayarlar yalnızca simge, İçe aktar menüsü (Dosyadan… /
   Postman'dan çek…).
 
+- **Devralınan header'lar** (2026-12-03): koleksiyon/klasör ayarlarında **Headers** sekmesi (`headers_json`, 0004; `hierarchyPatchSchema.headers`).
+  Kural tek yerde: `shared/src/headers.ts` `mergeInheritedHeaders` (koleksiyon → klasör(ler) → istek, ada göre en yakın düzey kazanır,
+  kapalı satır üstten geleni kapatır); sunucuda `core/hierarchy.ts` `resolveEffectiveHeaders` executor (pre-request zincirinden önce,
+  script görür) ve cURL dışa aktarımında kullanılır. Postman/paket dışa aktarımı devralınanları isteklere gömer (biçimde karşılığı yok).
+  Arayüz: `features/request-builder/InheritedHeaders.tsx` isteğin Headers sekmesinde devralınanları kaynağıyla salt-okunur gösterir;
+  işaret kaldırılınca isteğe aynı adlı kapalı satır eklenir. Arayüzde terim Türkçede de "Headers"tır (kullanıcı kararı).
 - **Yanıtı kaydet + ikili yanıt** (2026-11-26): arayüze ve history'ye giden gövde hâlâ `history.max_body_bytes` (1 MB) ile kırpılıp
   metne çevrilir, ama her yanıtın **tam gövdesi** okunurken `<veri klasörü>/tmp/responses/<id>.bin`'e akıtılır
   (`engine/responseStore.ts` `ResponseFileWriter`: backpressure'lı, üst sınır 200 MB → aşılırsa `complete: false`; en çok 10 dosya /

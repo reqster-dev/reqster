@@ -399,6 +399,8 @@ export const useAppStore = create<AppState>((set, get) => {
       try {
         const result = await api.post<ExecuteResult>('/execute', toExecuteInput(draft), controller.signal);
         patchTab(tab.id, { response: result });
+        // Script'ler değişken yazmış/silmiş olabilir: {{var}} vurguları ve ipuçları bayat kalmasın
+        get().bumpVariablesVersion();
         if (result.unresolvedVariables.length > 0) {
           get().showNotice(t('notice.unresolvedVariables', { list: result.unresolvedVariables.join(', ') }));
         }

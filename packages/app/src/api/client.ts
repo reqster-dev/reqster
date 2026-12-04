@@ -10,7 +10,8 @@ function headers(json: boolean): Record<string, string> {
     : { 'X-Reqster-Lang': getLanguage(), ...sessionHeaders() };
 }
 
-async function handle<T>(res: Response): Promise<T> {
+/** Hata yanıtını sunucunun `{error, details}` gövdesinden `Error`a çevirir */
+async function throwIfFailed(res: Response): Promise<void> {
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     try {
@@ -21,6 +22,10 @@ async function handle<T>(res: Response): Promise<T> {
     }
     throw new Error(message);
   }
+}
+
+async function handle<T>(res: Response): Promise<T> {
+  await throwIfFailed(res);
   // 204 No Content (ör. DELETE /proxies/:id) gövdesizdir; json() çağrısı SyntaxError fırlatır
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -28,6 +33,12 @@ async function handle<T>(res: Response): Promise<T> {
 
 export const api = {
   get: <T>(path: string) => fetch(`${BASE}${path}`, { headers: headers(false) }).then((r) => handle<T>(r)),
+  /** İkili gövde (ör. yanıt önizlemesi); token başlıkla gittiği için `<img src="/api/…">` kullanılamaz */
+  getArrayBuffer: (path: string, signal?: AbortSignal) =>
+    fetch(`${BASE}${path}`, { headers: headers(false), signal }).then(async (r) => {
+      await throwIfFailed(r);
+      return r.arrayBuffer();
+    }),
   post: <T>(path: string, body?: unknown, signal?: AbortSignal) =>
     fetch(`${BASE}${path}`, {
       method: 'POST',

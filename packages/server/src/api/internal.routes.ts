@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { completeFilePick, isDesktopSidecar, requestFilePick } from '../core/filePicker.js';
+import { requestOpenSaved } from '../core/savedFile.js';
 import { completeUpdateCheck, requestUpdateCheck } from '../core/updateCheck.js';
 import { buildProxyUrl } from '../core/proxyUrl.js';
 import { getActiveProxy } from '../db/repositories/proxies.js';
@@ -19,6 +20,9 @@ import { msg } from '../i18n/context.js';
  *
  * Elle güncelleme denetimi (`core/updateCheck.ts`) aynı kalıptır: `POST /shell/check-update` ↔
  * `POST /internal/update-checked`.
+ *
+ * `POST /shell/open-saved {id, action: open|reveal}`: kabuğun kaydettiği dosyayı açtırır / klasöründe gösterir
+ * (`core/savedFile.ts`; yol değil kabuğun verdiği numara gider).
  */
 export function internalRoutes(app: FastifyInstance): void {
   app.get('/internal/proxy-url', () => {
@@ -37,6 +41,18 @@ export function internalRoutes(app: FastifyInstance): void {
       return reply.code(400).send({ error: msg('validation.failed') });
     }
     return { accepted: completeFilePick(body.id, body.path) };
+  });
+
+  app.post('/shell/open-saved', (req, reply) => {
+    if (!isDesktopSidecar()) return reply.code(501).send({ error: msg('shell.openSavedUnavailable') });
+    const body = req.body as { id?: unknown; action?: unknown } | null;
+    const id = body?.id;
+    const action = body?.action;
+    if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0 || !(action === 'open' || action === 'reveal')) {
+      return reply.code(400).send({ error: msg('validation.failed') });
+    }
+    requestOpenSaved(id, action);
+    return reply.code(202).send({ ok: true });
   });
 
   app.post('/shell/check-update', async (_req, reply) => {

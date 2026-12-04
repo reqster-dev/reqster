@@ -76,6 +76,10 @@ const MESSAGES = {
     tr: 'Güncelleme denetimi yalnızca masaüstü uygulamasında çalışır.',
     en: 'Checking for updates only works in the desktop app.',
   },
+  'shell.openSavedUnavailable': {
+    tr: 'Kaydedilen dosya yalnızca masaüstü uygulamasından açılabilir.',
+    en: 'A saved file can only be opened from the desktop app.',
+  },
   'shell.pickUnavailable': {
     tr: 'Dosya seçici yalnızca masaüstü uygulamasında çalışır; dosya yolunu elle yazın.',
     en: 'The file picker only works in the desktop app; type the file path instead.',

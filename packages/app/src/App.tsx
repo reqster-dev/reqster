@@ -26,6 +26,7 @@ type SidebarTab = 'collections' | 'history';
 export default function App() {
   const init = useAppStore((s) => s.init);
   const notice = useAppStore((s) => s.notice);
+  const noticeActions = useAppStore((s) => s.noticeActions);
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('collections');
   const theme = useTheme();
   const t = useT();
@@ -132,7 +133,23 @@ export default function App() {
       />
 
       <DialogHost />
-      {notice && <div className="notice">{notice}</div>}
+      {notice && (
+        <div className="notice" role="status">
+          <span className="notice-text">{notice}</span>
+          {noticeActions?.map((action) => (
+            <button
+              key={action.label}
+              className="ghost-btn notice-action"
+              onClick={() => {
+                action.run();
+                useAppStore.setState({ notice: null, noticeActions: null });
+              }}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

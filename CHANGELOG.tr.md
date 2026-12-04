@@ -9,6 +9,8 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ### Eklendi
 - Yanıt panelinde Request sekmesi: isteğin gerçekten gönderilen halini gösterir (script'ler, devralınan auth ve header'lar, değişken çözümü uygulandıktan sonra): yöntem, son adres, her header'ın nereden geldiği (istek, koleksiyon ya da klasör adı, auth, script, otomatik) ve gövde; "cURL olarak kopyala" ile birlikte. Secret değerler bu sekmede maskesiz görünür; geçmişe yine maskeli yazılır.
+- Yanıt panelinde Preview sekmesi: resim ve PDF yanıtlar artık yalnızca indirilmek yerine uygulamanın içinde görüntülenir, HTML yanıtlar sayfa olarak çizilir. HTML önizlemesi yalıtılmıştır: script'ler ve bağlantılar çalışmaz, dış kaynaklar yüklenmez.
+- Masaüstü uygulamasında "Kaydedildi" bildiriminde, az önce kaydedilen dosya için "Aç" ve "Klasörde göster" düğmeleri var.
 
 ### Düzeltildi
 - Güncelleme artık elle denetlenebiliyor: Ayarlar > Güncellemeler'de "Güncellemeleri denetle" düğmesi (masaüstü uygulaması). Şimdiye kadar denetimi tetiklemenin tek yolu uygulamayı kapatıp açmaktı.

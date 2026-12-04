@@ -5,6 +5,10 @@
 //! yeniden girişim riski taşıdığından indirme önce geçici bir dosyaya alınır, bitince asenkron kaydet
 //! diyaloğu açılır ve dosya seçilen yere taşınır. Sonuç sayfaya `reqster:file-saved` /
 //! `reqster:file-save-failed` DOM olayıyla bildirilir (frontend bildirim gösterir); iptal sessizdir.
+//!
+//! Bildirimdeki "Aç" / "Klasörde göster" düğmeleri için kaydedilen her dosyaya bir numara verilir (olayın `id`
+//! alanı). Sayfa geri yol göndermez, numarayı gönderir (sidecar stdout'unda `REQSTER_OPEN_SAVED <numara> <open|reveal>`);
+//! [`open_saved`] yalnızca bu oturumda burada kaydedilmiş dosyaları açar, sayfadaki bir kod keyfi yol açtıramaz.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -18,6 +22,71 @@ use tauri_plugin_dialog::DialogExt;
 /// İndirme URL'si → (geçici dosya, önerilen ad). macOS `Finished`'da yol vermediği için tutulur.
 static PENDING: LazyLock<Mutex<HashMap<String, (PathBuf, String)>>> = LazyLock::new(Default::default);
 static COUNTER: AtomicU64 = AtomicU64::new(0);
+
+pub(crate) const OPEN_SAVED_PREFIX: &str = "REQSTER_OPEN_SAVED ";
+/// Bu oturumda kaydedilen son dosyalar: (numara, yol). Yalnızca bunlar bildirimden açılabilir.
+static SAVED: LazyLock<Mutex<Vec<(u64, PathBuf)>>> = LazyLock::new(Default::default);
+static SAVED_COUNTER: AtomicU64 = AtomicU64::new(1);
+const SAVED_KEEP: usize = 20;
+
+fn remember_saved(path: &Path) -> u64 {
+    let id = SAVED_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let mut saved = SAVED.lock().unwrap_or_else(|e| e.into_inner());
+    saved.push((id, path.to_path_buf()));
+    if saved.len() > SAVED_KEEP {
+        let extra = saved.len() - SAVED_KEEP;
+        saved.drain(..extra);
+    }
+    id
+}
+
+fn saved_path(id: u64) -> Option<PathBuf> {
+    let saved = SAVED.lock().unwrap_or_else(|e| e.into_inner());
+    saved.iter().find(|(known, _)| *known == id).map(|(_, path)| path.clone())
+}
+
+/// `REQSTER_OPEN_SAVED` satırının gövdesi: `<numara> <open|reveal>`. Bozuk satır ve bilinmeyen numara yok sayılır.
+fn parse_open_saved(rest: &str) -> Option<(u64, bool)> {
+    let mut parts = rest.split_whitespace();
+    let id = parts.next()?.parse().ok()?;
+    let reveal = match parts.next()? {
+        "open" => false,
+        "reveal" => true,
+        _ => return None,
+    };
+    parts.next().is_none().then_some((id, reveal))
+}
+
+pub(crate) fn open_saved(rest: &str) {
+    let Some((id, reveal)) = parse_open_saved(rest) else {
+        crate::rlog!("[reqster] kaydedilen dosya: anlaşılmayan istek yok sayıldı");
+        return;
+    };
+    let Some(path) = saved_path(id) else {
+        crate::rlog!("[reqster] kaydedilen dosya: {id} numaralı kayıt yok, istek yok sayıldı");
+        return;
+    };
+    let result = if reveal { reveal_in_folder(&path) } else { open::that_detached(&path) };
+    if let Err(err) = result {
+        crate::rlog!("[reqster] kaydedilen dosya açılamadı ({}): {err}", path.display());
+    }
+}
+
+/// Dosyayı dosya yöneticisinde seçili gösterir; Linux'ta taşınabilir bir "seç" yolu olmadığı için klasörü açar.
+fn reveal_in_folder(path: &Path) -> std::io::Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg("-R").arg(path).spawn().map(|_| ())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer").arg("/select,").arg(path).spawn().map(|_| ())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        open::that_detached(path.parent().unwrap_or(path))
+    }
+}
 
 pub(crate) fn handle<R: Runtime>(webview: Webview<R>, event: DownloadEvent<'_>) -> bool {
     match event {
@@ -48,7 +117,7 @@ pub(crate) fn handle<R: Runtime>(webview: Webview<R>, event: DownloadEvent<'_>) 
             if !success {
                 crate::rlog!("[reqster] indirme başarısız: {name}");
                 cleanup(&temp);
-                notify(&webview, "reqster:file-save-failed", &name);
+                notify(&webview, "reqster:file-save-failed", &name, None);
                 return true;
             }
             ask_and_move(webview, temp, name);
@@ -81,10 +150,10 @@ fn ask_and_move<R: Runtime>(webview: Webview<R>, temp: PathBuf, name: String) {
             return;
         };
         match move_file(&temp, &chosen) {
-            Ok(()) => notify(&webview, "reqster:file-saved", &chosen.to_string_lossy()),
+            Ok(()) => notify(&webview, "reqster:file-saved", &chosen.to_string_lossy(), Some(remember_saved(&chosen))),
             Err(err) => {
                 crate::rlog!("[reqster] dosya kaydedilemedi ({}): {err}", chosen.display());
-                notify(&webview, "reqster:file-save-failed", &chosen.to_string_lossy());
+                notify(&webview, "reqster:file-save-failed", &chosen.to_string_lossy(), None);
             }
         }
         cleanup(&temp);
@@ -117,10 +186,32 @@ fn cleanup(temp: &Path) {
     }
 }
 
-fn notify<R: Runtime>(webview: &Webview<R>, event: &str, path: &str) {
-    let detail = serde_json::json!({ "path": path }).to_string();
+fn notify<R: Runtime>(webview: &Webview<R>, event: &str, path: &str, id: Option<u64>) {
+    let detail = serde_json::json!({ "path": path, "id": id }).to_string();
     let script = format!("window.dispatchEvent(new CustomEvent({}, {{ detail: {detail} }}))", serde_json::json!(event));
     if let Err(err) = webview.eval(script) {
         crate::rlog!("[reqster] bildirim gönderilemedi: {err}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ac_istegi_numara_ve_eylem_olarak_cozulur() {
+        assert_eq!(parse_open_saved("7 open"), Some((7, false)));
+        assert_eq!(parse_open_saved("7 reveal\n"), Some((7, true)));
+        assert_eq!(parse_open_saved("7"), None);
+        assert_eq!(parse_open_saved("7 sil"), None);
+        assert_eq!(parse_open_saved("/etc/passwd open"), None); // yol kabul edilmez, yalnızca numara
+        assert_eq!(parse_open_saved("7 open fazlası"), None);
+    }
+
+    #[test]
+    fn yalnizca_kaydedilmis_dosya_bulunur() {
+        let id = remember_saved(Path::new("/tmp/rapor.pdf"));
+        assert_eq!(saved_path(id), Some(PathBuf::from("/tmp/rapor.pdf")));
+        assert_eq!(saved_path(id + 1000), None);
     }
 }

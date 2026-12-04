@@ -6,11 +6,13 @@ import { downloadFromApi, isDesktopShell } from '../../lib/download';
 import { formatByLanguage, languageFromContentType, sniffLanguage } from '../../lib/formatters';
 import { useT } from '../../lib/i18n';
 import { iconProps } from '../../lib/icons';
+import { previewKind } from '../../lib/preview';
 import { selectActiveTab, useAppStore } from '../../stores/appStore';
+import { PreviewPanel } from './PreviewPanel';
 import { SentRequestPanel } from './SentRequestPanel';
 import { TimingsPopover } from './TimingsPopover';
 
-type Tab = 'body' | 'headers' | 'request' | 'console' | 'tests';
+type Tab = 'body' | 'preview' | 'headers' | 'request' | 'console' | 'tests';
 
 function statusClass(status?: number): string {
   if (status == null) return 'status-none';
@@ -75,6 +77,15 @@ export function ResponseViewer() {
   const [rawView, setRawView] = useState(false);
   const t = useT();
 
+  const kind = response ? previewKind(response) : null;
+  // Yeni yanıt önizlenebilir bir ikili içerikse (resim, PDF) ikili kart yerine önizleme açılsın
+  const historyId = response?.historyId;
+  const [seenHistoryId, setSeenHistoryId] = useState(historyId);
+  if (historyId !== seenHistoryId) {
+    setSeenHistoryId(historyId);
+    if (tab === 'body' && kind !== null && response?.binary === true) setTab('preview');
+  }
+
   const contentType = response?.headers.find(([k]) => k.toLowerCase() === 'content-type')?.[1];
   const language = useMemo(() => {
     if (!response) return 'text' as const;
@@ -111,6 +122,8 @@ export function ResponseViewer() {
 
   const failedTests = response.testResults.filter((t) => !t.passed).length;
   const binaryCard = response.binary === true && !response.error;
+  // Önizlenemeyen yanıtta Preview seçili kalmışsa Body gösterilir
+  const activeTab: Tab = tab === 'preview' && kind === null ? 'body' : tab;
 
   return (
     <div className="response-viewer">
@@ -163,29 +176,34 @@ export function ResponseViewer() {
           </span>
         )}
         {/* İkili yanıtta Body sekmesindeki kart aynı düğmeyi taşır; iki kez görünmesin */}
-        {response.bodyFile && !(binaryCard && tab === 'body') && <SaveResponseButton file={response.bodyFile} />}
+        {response.bodyFile && !(binaryCard && activeTab === 'body') && <SaveResponseButton file={response.bodyFile} />}
         <span className="meta-url" title={response.resolvedUrl}>
           {response.resolvedUrl}
         </span>
       </div>
 
       <div className="tabs">
-        <button className={`tab ${tab === 'body' ? 'active' : ''}`} onClick={() => setTab('body')}>
+        <button className={`tab ${activeTab === 'body' ? 'active' : ''}`} onClick={() => setTab('body')}>
           {t('response.tab.body')}
         </button>
-        <button className={`tab ${tab === 'headers' ? 'active' : ''}`} onClick={() => setTab('headers')}>
+        {kind !== null && (
+          <button className={`tab ${activeTab === 'preview' ? 'active' : ''}`} onClick={() => setTab('preview')}>
+            {t('response.tab.preview')}
+          </button>
+        )}
+        <button className={`tab ${activeTab === 'headers' ? 'active' : ''}`} onClick={() => setTab('headers')}>
           {t('response.tab.headers')} {response.headers.length > 0 && `(${response.headers.length})`}
         </button>
-        <button className={`tab ${tab === 'request' ? 'active' : ''}`} onClick={() => setTab('request')}>
+        <button className={`tab ${activeTab === 'request' ? 'active' : ''}`} onClick={() => setTab('request')}>
           {t('response.tab.request')}
         </button>
-        <button className={`tab ${tab === 'console' ? 'active' : ''}`} onClick={() => setTab('console')}>
+        <button className={`tab ${activeTab === 'console' ? 'active' : ''}`} onClick={() => setTab('console')}>
           {t('response.tab.console')} {response.scriptLogs.length > 0 && `(${response.scriptLogs.length})`}
         </button>
-        <button className={`tab ${tab === 'tests' ? 'active' : ''}`} onClick={() => setTab('tests')}>
+        <button className={`tab ${activeTab === 'tests' ? 'active' : ''}`} onClick={() => setTab('tests')}>
           {t('response.tab.tests')} {response.testResults.length > 0 && `(${response.testResults.length - failedTests}/${response.testResults.length})`}
         </button>
-        {tab === 'body' && !response.error && !binaryCard && (
+        {activeTab === 'body' && !response.error && !binaryCard && (
           <div className="view-toggle" role="group" aria-label={t('response.view.label')}>
             <button className={rawView ? '' : 'active'} aria-pressed={!rawView} onClick={() => setRawView(false)}>
               {t('response.view.pretty')}
@@ -202,7 +220,7 @@ export function ResponseViewer() {
         )}
       </div>
 
-      {tab === 'body' &&
+      {activeTab === 'body' &&
         (response.error ? (
           <pre className="response-body error-text">{response.error}</pre>
         ) : binaryCard ? (
@@ -233,7 +251,11 @@ export function ResponseViewer() {
           />
         ))}
 
-      {tab === 'headers' && (
+      {activeTab === 'preview' && kind !== null && (
+        <PreviewPanel response={response} kind={kind} sizeLabel={formatSize(response.bodyFile?.sizeBytes ?? response.sizeBytes)} />
+      )}
+
+      {activeTab === 'headers' && (
         <div className="response-scroll">
           <table className="headers-table">
             <tbody>
@@ -248,9 +270,9 @@ export function ResponseViewer() {
         </div>
       )}
 
-      {tab === 'request' && <SentRequestPanel sent={response.sentRequest} />}
+      {activeTab === 'request' && <SentRequestPanel sent={response.sentRequest} />}
 
-      {tab === 'console' && (
+      {activeTab === 'console' && (
         <div className="console-panel response-scroll">
           {response.scriptLogs.length === 0 && <p className="hint">{t('response.console.empty')}</p>}
           {response.scriptLogs.map((entry, i) => (
@@ -262,7 +284,7 @@ export function ResponseViewer() {
         </div>
       )}
 
-      {tab === 'tests' && (
+      {activeTab === 'tests' && (
         <div className="tests-panel response-scroll">
           {response.testResults.length === 0 && <p className="hint">{t('response.tests.empty')}</p>}
           {response.testResults.map((test, i) => (

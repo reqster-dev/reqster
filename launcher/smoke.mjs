@@ -253,6 +253,8 @@ try {
   check('dosya seçici: kabuk yokken 501', noShell.status === 501, `http ${noShell.status}`);
   const noShellCheck = await fetch(`${BASE}/api/shell/check-update`, { method: 'POST', headers: AUTH });
   check('güncelleme denetimi: kabuk yokken 501', noShellCheck.status === 501, `http ${noShellCheck.status}`);
+  const noShellOpen = await fetch(`${BASE}/api/shell/open-saved`, { method: 'POST', headers: { ...AUTH, 'content-type': 'application/json' }, body: JSON.stringify({ id: 1, action: 'open' }) });
+  check('kaydedileni aç: kabuk yokken 501', noShellOpen.status === 501, `http ${noShellOpen.status}`);
 
   const history = await (await fetch(`${BASE}/api/history?limit=5`, { headers: AUTH })).json();
   check('history yazıldı', Array.isArray(history) ? history.length >= 2 : Array.isArray(history?.items) && history.items.length >= 2);
@@ -339,6 +341,28 @@ try {
   await postChecked({ id: checkId, status: 'available', version: '9.9.9' });
   const checked = await checking;
   check('güncelleme denetimi: kabuğun bildirdiği sonuç arayüze döndü', checked.status === 'available' && checked.version === '9.9.9', JSON.stringify(checked));
+
+  // Kaydedilen dosyayı açma sözleşmesi: arayüz numara + eylem yollar → stdout'ta REQSTER_OPEN_SAVED <numara> <eylem>;
+  // yol ya da bilinmeyen eylem reddedilir (stdout'a hiçbir şey yazılmaz)
+  const openLine = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('REQSTER_OPEN_SAVED satırı gelmedi')), 5_000);
+    let buf = '';
+    sidecar.proc.stdout.on('data', (d) => {
+      buf += d;
+      const m = /^REQSTER_OPEN_SAVED (.*)$/m.exec(buf);
+      if (m) {
+        clearTimeout(timer);
+        resolve(m[1]);
+      }
+    });
+  });
+  const postOpen = (payload) => fetch(`${base}api/shell/open-saved`, { method: 'POST', headers: { ...sidecarAuth, 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+  const badPath = await postOpen({ id: '/etc/passwd', action: 'open' });
+  const badAction = await postOpen({ id: 3, action: 'open\nREQSTER_OPEN_SAVED 9 open' });
+  check('kaydedileni aç: yol ve bilinmeyen eylem 400', badPath.status === 400 && badAction.status === 400, `http ${badPath.status} ${badAction.status}`);
+  const okOpen = await postOpen({ id: 3, action: 'reveal' });
+  const openArgs = await openLine;
+  check('kaydedileni aç: kabuğa numara + eylem gitti', okOpen.status === 202 && openArgs === '3 reveal', `http ${okOpen.status} ${JSON.stringify(openArgs)}`);
 
   // Kabuk öldü senaryosu: stdin kapanır → sunucu kendini kapatmalı (sinyal gönderilmez)
   sidecar.proc.stdin.end();

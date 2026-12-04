@@ -1269,6 +1269,63 @@ button:focus-visible {
   font-family: Consolas, monospace;
 }
 
+/* Preview sekmesi: resim/PDF/HTML panelin kalan yüksekliğini doldurur */
+.preview-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.preview-note {
+  padding: 0 0 6px;
+}
+
+.preview-warn {
+  color: var(--yellow);
+}
+
+.preview-status {
+  margin-top: 8px;
+}
+
+.preview-status .hint {
+  padding: 4px 0;
+}
+
+.preview-image-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  background: var(--bg-panel);
+}
+
+/* margin:auto taşmada da kaydırılabilir kalır (justify-content:center sol/üst kenarı keser) */
+.preview-image {
+  margin: auto;
+  max-width: 100%;
+  /* Saydam resimler için nötr dama zemini */
+  background: repeating-conic-gradient(var(--bg-elevated) 0% 25%, var(--bg-panel) 0% 50%) 0 0 / 16px 16px;
+}
+
+.preview-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Bilinçli sabit renk: yanıt HTML'i açık zemin varsayar, tema token'ı (koyu) sayfayı okunmaz yapar */
+.preview-html {
+  background: white;
+}
+
 /* Küçük bilgi rozeti (ör. "proxy: Kurum") */
 .meta-badge {
   font-size: 12px;
@@ -1962,6 +2019,20 @@ button:focus-visible {
   max-width: 70vw;
   box-shadow: var(--shadow);
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-action {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-size: 12px;
 }
 
 /* --- Ayarlar --- */

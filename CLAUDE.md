@@ -511,6 +511,19 @@ connector'a değil isteğin `AsyncLocalStorage` bağlamına bağlanır (`withPro
   script'i boş gövde görür, history'ye `<application/zip: N B>` notu yazılır. Arayüz: yanıtta "Kaydet…" (masaüstünde mevcut
   Farklı kaydet akışı), ikili yanıtta bilgi kartı. Hata/iptal durumunda dosya bırakılmaz. Geçici dosyalar yanıtı olduğu gibi içerir
   (maskeleme yok); veri klasöründen çıkmaz.
+- **Yanıt önizleme (Preview sekmesi)** (2026-12-05): `lib/preview.ts` `previewKind` → `image | pdf | html | null`; sekme yalnızca önizlenebilir yanıtta
+  görünür, ikili + önizlenebilir yeni yanıtta Body yerine kendiliğinden açılır. Resim/PDF: tam gövde `GET /api/responses/:id/file`'dan
+  `api.getArrayBuffer` ile alınıp blob URL olur (token başlıkla gittiği için `<img src="/api/…">` kullanılamaz; `bodyFile.complete` ve ≤ 50 MB şart,
+  history'den açılan kayıtta dosya olmadığı için yok). HTML: `response.body` (1 MB'ta kırpılmış olabilir) `features/response-viewer/PreviewPanel.tsx`
+  `buildPreviewDocument` ile hazırlanıp **boş `sandbox`'lı** iframe'e `srcDoc` olarak verilir. **Güvenlik kuralı:** yanıt HTML'i uygulama origin'inde
+  çalışmaz ve WebView'a dışarıya istek attırmaz: `sandbox=""` (script/form/popup yok, origin opak), CSP meta'sı (`default-src 'none'`, yalnızca `data:`
+  resim/font ve satır içi stil), bağlantıların `href`'i ile `<base>` / `meta refresh` atılır, `<base target="_blank">` eklenir. `innerHTML` yok. Tuzak
+  sayfasıyla sınandı: script, dış resim/CSS, meta refresh, form ve bağlantı (href atılmadan önce `target="_self"` bağlantısı hedefe gidiyordu) istek atamıyor.
+  PDF iframe'i sandbox'sızdır (görüntüleyici çalışsın diye; içerik blob); WKWebView/WebView2'de gerçek cihazda doğrulanmadı.
+- **Kaydedileni aç** (2026-12-05): kabuk kaydettiği her dosyaya numara verir (`download.rs` `SAVED`, son 20; `reqster:file-saved` olayının `id` alanı);
+  bildirimdeki "Aç" / "Klasörde göster" (`showNotice(text, actions)`, düğmeli bildirim 12 sn kalır) `POST /api/shell/open-saved {id, action: open|reveal}`
+  → stdout `REQSTER_OPEN_SAVED <numara> <open|reveal>` (`core/savedFile.ts`) → `download::open_saved` (`open` crate; göster: macOS `open -R`, Windows
+  `explorer /select,`, Linux klasörü açar). **Sayfa kabuğa yol göndermez**, yalnızca numara: sayfadaki bir kod keyfi dosya açtıramaz. Tarayıcı modunda düğme yok.
 - **Dosya seçici** (2026-11-26; `core/filePicker.ts`, `src-tauri/src/picker.rs`): form-data dosya satırında masaüstünde "Dosya seç".
   IPC yok, WebView yolu vermez; akış sidecar üzerinden: arayüz `POST /api/shell/pick-file` (yanıtı bekler, 10 dk zaman aşımı) →
   sunucu stdout'a `REQSTER_PICK_FILE <id>` → kabuk asenkron `pick_file` diyaloğu → `POST /api/internal/picked-file {id, path|null}`

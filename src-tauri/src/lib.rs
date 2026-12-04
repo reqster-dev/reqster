@@ -236,6 +236,8 @@ fn watch_sidecar(app: AppHandle, mut rx: tauri::async_runtime::Receiver<CommandE
                         update::startup(app.clone(), base, token, open_app);
                     } else if let Some(id) = line.strip_prefix(picker::PICK_FILE_PREFIX) {
                         picker::pick_file(&app, id.trim().to_owned());
+                    } else if let Some(rest) = line.strip_prefix(download::OPEN_SAVED_PREFIX) {
+                        download::open_saved(rest);
                     } else if let Some(id) = line.strip_prefix(update::CHECK_UPDATE_PREFIX) {
                         update::manual_check(&app, id.trim().to_owned());
                     } else if !line.is_empty() {

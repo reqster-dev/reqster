@@ -99,6 +99,8 @@ interface AppState {
   tabs: RequestTab[];
   activeTabId: string;
   notice: string | null;
+  /** Bildirimdeki düğmeler (ör. kaydedilen dosyayı aç); yoksa null */
+  noticeActions: NoticeAction[] | null;
   /** Tooltip önbelleğini geçersiz kılmak için; her değişken kaydında artar */
   variablesVersion: number;
 
@@ -106,7 +108,7 @@ interface AppState {
   refreshCollections: () => Promise<void>;
   refreshEnvironments: () => Promise<void>;
   refreshHistory: () => Promise<void>;
-  showNotice: (text: string) => void;
+  showNotice: (text: string, actions?: NoticeAction[]) => void;
   bumpVariablesVersion: () => void;
 
   newTab: (collectionId?: string, folderId?: string | null) => void;
@@ -220,6 +222,12 @@ function isPristine(tab: RequestTab): boolean {
   return !tab.dirty && !tab.draft.requestId && tab.draft.url === '';
 }
 
+/** Bildirimdeki bir düğme; tıklanınca bildirim kapanır */
+export interface NoticeAction {
+  label: string;
+  run: () => void;
+}
+
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function selectActiveTab(s: AppState): RequestTab {
@@ -267,6 +275,7 @@ export const useAppStore = create<AppState>((set, get) => {
     tabs: [initialTab],
     activeTabId: initialTab.id,
     notice: null,
+    noticeActions: null,
     variablesVersion: 0,
 
     init: async () => {
@@ -293,10 +302,11 @@ export const useAppStore = create<AppState>((set, get) => {
       set({ history: await api.get<HistorySummary[]>('/history?limit=100') });
     },
 
-    showNotice: (text) => {
+    showNotice: (text, actions) => {
       if (noticeTimer) clearTimeout(noticeTimer);
-      set({ notice: text });
-      noticeTimer = setTimeout(() => set({ notice: null }), 5000);
+      set({ notice: text, noticeActions: actions?.length ? actions : null });
+      // Düğmeli bildirim tıklanabilsin diye daha uzun kalır
+      noticeTimer = setTimeout(() => set({ notice: null, noticeActions: null }), actions?.length ? 12000 : 5000);
     },
 
     bumpVariablesVersion: () => set((s) => ({ variablesVersion: s.variablesVersion + 1 })),

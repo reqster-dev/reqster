@@ -1,3 +1,4 @@
+import { api } from '../api/client';
 import { useAppStore } from '../stores/appStore';
 import { getLanguage, t } from './i18n';
 import { sessionHeaders } from './session';
@@ -14,9 +15,24 @@ export function isDesktopShell(): boolean {
 export function installDesktopDownloadNotices(): void {
   if (!isDesktopShell()) return;
   const pathOf = (e: Event) => (e as CustomEvent<{ path?: string }>).detail?.path ?? '';
-  window.addEventListener('reqster:file-saved', (e) =>
-    useAppStore.getState().showNotice(t('download.saved', { path: pathOf(e) })),
-  );
+  window.addEventListener('reqster:file-saved', (e) => {
+    // Kabuk kaydettiği dosyaya bir numara verir; açma isteği yolu değil o numarayı taşır (`server/core/savedFile.ts`)
+    const id = (e as CustomEvent<{ id?: number | null }>).detail?.id;
+    const ask = (action: 'open' | 'reveal') => () => {
+      api.post('/shell/open-saved', { id, action }).catch((err: unknown) => {
+        useAppStore.getState().showNotice(err instanceof Error ? err.message : String(err));
+      });
+    };
+    useAppStore.getState().showNotice(
+      t('download.saved', { path: pathOf(e) }),
+      typeof id === 'number'
+        ? [
+            { label: t('download.open'), run: ask('open') },
+            { label: t('download.reveal'), run: ask('reveal') },
+          ]
+        : undefined,
+    );
+  });
   window.addEventListener('reqster:file-save-failed', (e) =>
     useAppStore.getState().showNotice(t('download.saveFailed', { path: pathOf(e) })),
   );

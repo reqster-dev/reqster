@@ -7,9 +7,10 @@ import { formatByLanguage, languageFromContentType, sniffLanguage } from '../../
 import { useT } from '../../lib/i18n';
 import { iconProps } from '../../lib/icons';
 import { selectActiveTab, useAppStore } from '../../stores/appStore';
+import { SentRequestPanel } from './SentRequestPanel';
 import { TimingsPopover } from './TimingsPopover';
 
-type Tab = 'body' | 'headers' | 'console' | 'tests';
+type Tab = 'body' | 'headers' | 'request' | 'console' | 'tests';
 
 function statusClass(status?: number): string {
   if (status == null) return 'status-none';
@@ -175,6 +176,9 @@ export function ResponseViewer() {
         <button className={`tab ${tab === 'headers' ? 'active' : ''}`} onClick={() => setTab('headers')}>
           {t('response.tab.headers')} {response.headers.length > 0 && `(${response.headers.length})`}
         </button>
+        <button className={`tab ${tab === 'request' ? 'active' : ''}`} onClick={() => setTab('request')}>
+          {t('response.tab.request')}
+        </button>
         <button className={`tab ${tab === 'console' ? 'active' : ''}`} onClick={() => setTab('console')}>
           {t('response.tab.console')} {response.scriptLogs.length > 0 && `(${response.scriptLogs.length})`}
         </button>
@@ -243,6 +247,8 @@ export function ResponseViewer() {
           </table>
         </div>
       )}
+
+      {tab === 'request' && <SentRequestPanel sent={response.sentRequest} />}
 
       {tab === 'console' && (
         <div className="console-panel response-scroll">

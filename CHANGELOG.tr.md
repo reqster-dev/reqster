@@ -7,6 +7,9 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Eklendi
+- Yanıt panelinde Request sekmesi: isteğin gerçekten gönderilen halini gösterir (script'ler, devralınan auth ve header'lar, değişken çözümü uygulandıktan sonra): yöntem, son adres, her header'ın nereden geldiği (istek, koleksiyon ya da klasör adı, auth, script, otomatik) ve gövde; "cURL olarak kopyala" ile birlikte. Secret değerler bu sekmede maskesiz görünür; geçmişe yine maskeli yazılır.
+
 ## [1.3.1] - 2026-12-04
 
 ### Düzeltildi

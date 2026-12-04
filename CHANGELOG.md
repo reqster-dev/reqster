@@ -6,6 +6,9 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Added
+- Request tab in the response panel: shows the request exactly as it was sent, after scripts, inherited auth and headers, and variable resolution: method, final URL, every header with where it came from (request, collection or folder name, auth, script, automatic) and the body, plus "Copy as cURL". Secret values are shown unmasked here; history still stores them masked.
+
 ## [1.3.1] - 2026-12-04
 
 ### Fixed

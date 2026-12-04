@@ -1,4 +1,4 @@
-import type { ExecuteResult, HistoryDetail, KeyValueItem, RequestBody } from '@reqster/shared';
+import type { ExecuteResult, HistoryDetail, KeyValueItem, RequestBody, SentRequest } from '@reqster/shared';
 import { MASKED_VALUE } from '@reqster/shared';
 import type { Draft } from '../stores/appStore';
 
@@ -98,6 +98,21 @@ export function responseFromHistory(detail: HistoryDetail): ExecuteResult {
     scriptLogs: [],
     testResults: [],
     timings: detail.timings ?? undefined,
+    sentRequest: sentRequestFromHistory(detail),
+  };
+}
+
+/**
+ * Geçmişin maskeli kopyasından gönderilen istek; kaynak bilgisi saklanmadığı için header'lar kaynaksızdır.
+ * Hata kaydında ne header ne gövde varsa istek gönderilmemiş sayılır.
+ */
+function sentRequestFromHistory(detail: HistoryDetail): SentRequest | undefined {
+  if (detail.error != null && detail.requestHeaders.length === 0 && detail.requestBody == null) return undefined;
+  return {
+    method: detail.method,
+    url: detail.url,
+    headers: detail.requestHeaders.map(([name, value]) => ({ name, value })),
+    body: detail.requestBody,
   };
 }
 

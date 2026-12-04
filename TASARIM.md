@@ -700,7 +700,7 @@ iç transaction'lar savepoint). Paket biçimi dışa dönük sözleşmedir; alan
    Docker imajı (`deploy/Dockerfile`) `REQSTER_AUTH=off` ile token'ı kapatır, Host denetimi açık kalır.
 3. Kullanıcı scriptleri yalnızca izole worker + `isolated-vm` içinde, zaman/bellek sınırlı ve ağ/dosya erişimsiz koşar.
 4. SQL yalnızca repository katmanında; her yazma işlemi transaction içinde; şema değişiklikleri yalnızca migration ile.
-5. Secret değişkenler UI'da maskelenir, history ve export'a asla düz metin yazılmaz.
+5. Secret değişkenler UI'da maskelenir, history ve export'a asla düz metin yazılmaz. Tek bilinçli istisna yanıt panelindeki **Request** sekmesidir (2026-12-04, kullanıcı kararı): gönderilen isteğin son hali orada maskesiz görünür, çünkü sekmenin amacı tele giden ham isteği görmektir. Bu veri (`ExecuteResult.sentRequest`) yalnızca o yürütmenin yanıtında döner ve arayüz belleğinde yaşar; diske, history'ye ya da loga yazılmaz.
 6. History bir snapshot'tır; kaynak isteğe FK ile bağlanmaz, boyut ve adet limitleriyle otomatik budanır.
 7. Import işlemleri atomiktir (tek transaction) ve her zaman kullanıcıya rapor üretir.
 8. `shared` paketindeki tipler tek doğruluk kaynağıdır; UI ve server aynı doğrulama şemalarını kullanır.

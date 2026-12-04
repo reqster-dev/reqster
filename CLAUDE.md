@@ -489,6 +489,13 @@ connector'a değil isteğin `AsyncLocalStorage` bağlamına bağlanır (`withPro
   script görür) ve cURL dışa aktarımında kullanılır. Postman/paket dışa aktarımı devralınanları isteklere gömer (biçimde karşılığı yok).
   Arayüz: `features/request-builder/InheritedHeaders.tsx` isteğin Headers sekmesinde devralınanları kaynağıyla salt-okunur gösterir;
   işaret kaldırılınca isteğe aynı adlı kapalı satır eklenir. Arayüzde terim Türkçede de "Headers"tır (kullanıcı kararı).
+- **Gönderilen istek (Request sekmesi)** (2026-12-04): `ExecuteResult.sentRequest` (`SentRequest`: yöntem, son adres, header'lar + kaynak
+  `request|collection|folder|auth|script|auto` (+ `sourceName`), gövde; `history.max_body_bytes` ile kırpılır, form-data dosyasında yer tutucu →
+  `bodyHasFiles`). Executor kaynağı script'lerden önceki `ad + değer` eşleşmesiyle izler: zincirden değişmeden çıkan satır kaynağını korur, yeni ya da
+  değişen satır `script`; auth'un yazdığı `auth`; gövde türünden gelen `Content-Type` ile undici'nin tele eklediği `Host`/`Connection`/`Content-Length`
+  `auto`. **Secret değerler burada maskesizdir** (kullanıcı kararı): yalnızca o yürütmenin yanıtında, arayüz belleğinde yaşar; history yazımı
+  değişmedi (maskeli) ve history'den açılan kayıtta sekme o maskeli veriden, kaynaksız dolar. İstek hiç gönderilmediyse alan yok. Yalnızca ilk
+  istek (yönlendirmeler yok). Arayüz: `features/response-viewer/SentRequestPanel.tsx`, cURL kopyalama `lib/sentCurl.ts` (bash; `auto` header'lar yazılmaz).
 - **Yanıtı kaydet + ikili yanıt** (2026-11-26): arayüze ve history'ye giden gövde hâlâ `history.max_body_bytes` (1 MB) ile kırpılıp
   metne çevrilir, ama her yanıtın **tam gövdesi** okunurken `<veri klasörü>/tmp/responses/<id>.bin`'e akıtılır
   (`engine/responseStore.ts` `ResponseFileWriter`: backpressure'lı, üst sınır 200 MB → aşılırsa `complete: false`; en çok 10 dosya /

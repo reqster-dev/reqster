@@ -6,6 +6,9 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Fixed
+- Script autocomplete: `rq.collectionVariables.get('…')` and `rq.globals.get('…')` now also suggest a variable that a higher-priority scope (environment or collection) defines under the same name; it used to be missing from the list.
+
 ## [1.3.0] - 2026-12-04
 
 ### Added

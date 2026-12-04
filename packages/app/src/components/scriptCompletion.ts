@@ -145,7 +145,9 @@ function variableCompletions(
 ): CompletionResult | null {
   const scope = SCOPE_OF_API[api];
   const options: Completion[] = [];
-  for (const v of variables.values()) {
+  // Kapsama özel API'de (`collectionVariables`, `globals`) üst kapsamın gölgelediği kayıt da geçerlidir
+  const candidates = [...variables.values()].flatMap((v) => (scope === undefined ? [v] : [v, ...(v.shadowed ?? [])]));
+  for (const v of candidates) {
     if (scope !== undefined && v.scope !== scope) continue;
     options.push({
       label: v.key,

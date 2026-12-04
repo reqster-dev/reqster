@@ -128,6 +128,8 @@ export interface ResolvedVariable {
   isSecret: boolean;
   scope: VariableScope;
   ownerId: string;
+  /** Aynı adla daha düşük öncelikli kapsamlarda tanımlı olup bu değişkenin gölgeledikleri (yoksa alan yok) */
+  shadowed?: Array<Omit<ResolvedVariable, 'shadowed'>>;
 }
 
 /** UI'dan gelen çalıştırma isteği: taslağın o anki hali */

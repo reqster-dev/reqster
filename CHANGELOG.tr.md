@@ -7,6 +7,9 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Düzeltildi
+- Script önerisi: `rq.collectionVariables.get('…')` ve `rq.globals.get('…')`, aynı adla daha öncelikli bir kapsamda (ortam ya da koleksiyon) da tanımlı olan değişkeni artık listeliyor; önceden öneride görünmüyordu.
+
 ## [1.3.0] - 2026-12-04
 
 ### Eklendi

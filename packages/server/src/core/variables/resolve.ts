@@ -44,12 +44,15 @@ export function listResolvedVariables(
     if (!layer.ownerId) continue;
     for (const v of listVariables(layer.scope, layer.ownerId)) {
       if (!v.enabled) continue;
+      const { shadowed: lowerShadowed, ...lower } = out.get(v.key) ?? {};
       out.set(v.key, {
         key: v.key,
         value: v.value,
         isSecret: v.isSecret,
         scope: layer.scope,
         ownerId: layer.ownerId,
+        // Gölgelenen kayıtlar: kapsama özel öneri (`rq.collectionVariables.get('…')`) bunları da listeler
+        ...('key' in lower ? { shadowed: [...(lowerShadowed ?? []), lower] } : {}),
       });
     }
   }

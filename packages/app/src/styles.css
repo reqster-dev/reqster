@@ -2430,3 +2430,11 @@ kbd {
   gap: 4px;
   overflow-wrap: anywhere;
 }
+
+/* Ayarlar > Güncellemeler: elle denetim düğmesi + sonuç */
+.settings-update-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}

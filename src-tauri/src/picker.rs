@@ -23,7 +23,7 @@ impl LocalServer {
         *self.0.lock().unwrap_or_else(|e| e.into_inner()) = Some((base, token));
     }
 
-    fn get(&self) -> Option<(String, Option<String>)> {
+    pub(crate) fn get(&self) -> Option<(String, Option<String>)> {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 }

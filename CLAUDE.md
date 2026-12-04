@@ -75,6 +75,11 @@ npm run start             # tek port (7357): app'i build eder + server'ı statik
   `minimumVersion`'ın altındaki kurulumda diyalogda "Sonra" yerine "Çık" vardır (Çık → uygulama kapanır; kurulum başarısızsa
   kilitlemez, açılır). Manifeste `minimumVersion`'ı site yayını yazar (`npm run release rc --zorunlu` → sürüm commit'inde
   `Zorunlu-Guncelleme: evet` → `release.yml` Release notuna `<!-- reqster:minimum-version -->` → işaretli en yüksek sürüm).
+  **Elle denetim** (2026-12-05): Ayarlar > Güncellemeler'deki "Güncellemeleri denetle" düğmesi (yalnızca kabukta) dosya seçiciyle aynı
+  köprüyü kullanır: arayüz `POST /api/shell/check-update` (yanıtı bekler, 60 sn; kabuk yokken 501) → sunucu stdout'a
+  `REQSTER_CHECK_UPDATE <id>` (`core/updateCheck.ts`) → kabuk `update::manual_check` aynı denetimi koşar →
+  `POST /api/internal/update-checked {id, status: current|available|failed, version?}` → arayüz sonucu yazar; yeni sürüm varsa
+  kabuk ardından kurulum diyaloğunu açar ("Sonra" denmiş sürüm de yeniden sorulur). Duman testi sözleşmeyi kabuksuz sınar.
   Açıkken 24 saatte bir denetlenir; o turda bulunan zorunlu güncelleme yalnızca sorulur, zorunluluk sonraki açılışta
   uygulanır ("Sonra" aynı sürümü oturum boyunca susturur). Denetim kapatılamaz (`update.auto_check` rc.24'te kaldırıldı;
   eski DB değeri yok sayılır). Windows'ta NSIS `/S /UPDATE /R` (`installMode: quiet`, kurulum penceresi yok; rc.24'ten önce passive ilerleme penceresi açılıyordu, mod kurulu sürümün config'inden okunduğu için ilk sessiz güncelleme rc.24 → sonrası) ile kurulur ve uygulama kendini

@@ -1,4 +1,4 @@
-import type { AppVersionInfo, Settings, SettingsPatch, UiLanguage, UpdateChannel } from '@reqster/shared';
+import type { AppVersionInfo, Settings, SettingsPatch, UiLanguage, UpdateChannel, UpdateCheckResult } from '@reqster/shared';
 import { Settings as SettingsIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
@@ -19,6 +19,39 @@ export function SettingsMenu() {
     <button className="ghost-btn icon-only" onClick={showSettings} title={t('settings.title')} aria-label={t('settings.title')}>
       <SettingsIcon {...iconProps} />
     </button>
+  );
+}
+
+/**
+ * Elle güncelleme denetimi: isteği sunucu kabuğa iletir (`POST /api/shell/check-update`), yanıt denetim bitince döner.
+ * Yeni sürüm varsa kurulum diyaloğunu kabuk açar; burada yalnızca sonuç yazılır.
+ */
+function UpdateCheckButton() {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<UpdateCheckResult | null>(null);
+  const check = async () => {
+    setBusy(true);
+    setResult(null);
+    try {
+      setResult(await api.post<UpdateCheckResult>('/shell/check-update'));
+    } catch {
+      setResult({ status: 'failed' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="settings-update-check">
+      <button className="ghost-btn" onClick={() => void check()} disabled={busy}>
+        {busy ? t('settings.updates.checking') : t('settings.updates.check')}
+      </button>
+      <span className={`hint ${result?.status === 'failed' ? 'warn' : ''}`} role="status">
+        {result?.status === 'current' && t('settings.updates.check.current')}
+        {result?.status === 'available' && t('settings.updates.check.available', { version: result.version ?? '' })}
+        {result?.status === 'failed' && t('settings.updates.check.failed')}
+      </span>
+    </div>
   );
 }
 
@@ -179,6 +212,7 @@ function SettingsForm() {
             </select>
           </label>
           <p className="hint">{t('settings.updates.channel.hint')}</p>
+          <UpdateCheckButton />
         </>
       )}
       <p className="hint">

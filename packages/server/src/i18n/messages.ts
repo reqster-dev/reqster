@@ -72,6 +72,10 @@ const MESSAGES = {
     tr: 'Açık tutulan bağlantı sunucu tarafından kapatılmıştı ({error}); {method} isteği yan etkisi olabileceği için otomatik yinelenmedi. Tekrar gönderin.',
     en: 'The kept-alive connection had been closed by the server ({error}); the {method} request was not retried automatically because it may have side effects. Send it again.',
   },
+  'shell.updateCheckUnavailable': {
+    tr: 'Güncelleme denetimi yalnızca masaüstü uygulamasında çalışır.',
+    en: 'Checking for updates only works in the desktop app.',
+  },
   'shell.pickUnavailable': {
     tr: 'Dosya seçici yalnızca masaüstü uygulamasında çalışır; dosya yolunu elle yazın.',
     en: 'The file picker only works in the desktop app; type the file path instead.',

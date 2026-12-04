@@ -12,6 +12,9 @@
 //! kaldığı sürece denetim günde bir yinelenir; o turlarda bulunan zorunlu güncelleme de yalnızca sorulur,
 //! zorunluluk bir sonraki açılışta uygulanır (çalışan oturum bozulmasın). Denetim kapatılamaz.
 //!
+//! Ayarlar > Güncellemeler'deki "Güncellemeleri denetle" düğmesi aynı denetimi elle başlatır ([`manual_check`]):
+//! istek sidecar'ın stdout'undan `REQSTER_CHECK_UPDATE <id>` satırıyla gelir, sonuç yerel API'ye bildirilir.
+//!
 //! Hiçbir denetim hatası uygulamayı engellemez: loga düşer ve uygulama açılır.
 
 use std::sync::atomic::Ordering;
@@ -55,6 +58,8 @@ const NOTES_MAX_CHARS: usize = 300;
 const PREVIEW_ENDPOINT: &str = "https://reqster.dev/updates/preview.json";
 /// "Sürüm notları" düğmesinin açtığı sayfa (sonuna sürüm eklenir).
 const RELEASE_PAGE: &str = "https://github.com/reqster-dev/reqster/releases/tag/v";
+/// Sidecar'ın elle denetim isteği (`server/src/core/updateCheck.ts`).
+pub(crate) const CHECK_UPDATE_PREFIX: &str = "REQSTER_CHECK_UPDATE ";
 const INSTALL_LABEL: &str = "Şimdi kur";
 const NOTES_LABEL: &str = "Sürüm notları";
 const WINDOW_TITLE: &str = "Reqster";
@@ -193,9 +198,61 @@ async fn offer(app: &AppHandle, update: Update, declined: &mut Option<String>) {
     }
 }
 
-/// Tek bir denetim: yerel ayarları ve aktif proxy'yi sidecar'dan okur, manifesti denetler. Her hata loglanır,
-/// `None` döner.
+/// Kullanıcının Ayarlar'dan başlattığı denetim. Sonuç önce yerel API'ye bildirilir (arayüz "güncel" / "yeni sürüm" /
+/// "denetlenemedi" yazar); yeni sürüm varsa ardından kurulum diyaloğu açılır. Elle denetimde "Sonra" denmiş sürüm de
+/// yeniden sorulur (kullanıcı bilerek istedi).
+pub(crate) fn manual_check(app: &AppHandle, id: String) {
+    let Some((base, token)) = app.state::<crate::picker::LocalServer>().get() else {
+        rlog!("[reqster] güncelleme: sunucu adresi henüz bilinmiyor, elle denetim yok sayıldı");
+        return;
+    };
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        rlog!("[reqster] güncelleme: elle denetim istendi");
+        let found = try_find_update(&app, &base, token.as_deref()).await;
+        let (status, version) = match &found {
+            Ok(Some(update)) => ("available", Some(update.version.clone())),
+            Ok(None) => ("current", None),
+            Err(()) => ("failed", None),
+        };
+        if let Err(err) = report_check(&base, token.as_deref(), &id, status, version.as_deref()).await {
+            rlog!("[reqster] güncelleme: elle denetimin sonucu sunucuya bildirilemedi: {err}");
+        }
+        if let Ok(Some(update)) = found {
+            let required = is_required(&update.current_version, &update.raw_json);
+            if ask_install(&app, &update, required).await {
+                install(&app, update).await;
+            }
+        }
+    });
+}
+
+async fn report_check(
+    base: &str,
+    token: Option<&str>,
+    id: &str,
+    status: &str,
+    version: Option<&str>,
+) -> reqwest::Result<()> {
+    let client = reqwest::Client::builder().no_proxy().timeout(LOCAL_HTTP_TIMEOUT).build()?;
+    let mut request = client
+        .post(format!("{base}api/internal/update-checked"))
+        .json(&serde_json::json!({ "id": id, "status": status, "version": version }));
+    if let Some(token) = token {
+        request = request.header("X-Reqster-Token", token);
+    }
+    request.send().await?.error_for_status()?;
+    Ok(())
+}
+
+/// Tek bir denetim; hata (loglanır) ile "yeni sürüm yok" ayrımı gerekmeyen çağrılar için.
 async fn find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> Option<Update> {
+    try_find_update(app, server_url, token).await.ok().flatten()
+}
+
+/// Tek bir denetim: yerel ayarları ve aktif proxy'yi sidecar'dan okur, manifesti denetler. Her hata loglanır ve
+/// `Err(())` döner; `Ok(None)` = yeni sürüm yok.
+async fn try_find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> Result<Option<Update>, ()> {
     rlog!("[reqster] güncelleme: denetim başlıyor");
     let local = match reqwest::Client::builder()
         .no_proxy() // 127.0.0.1 isteği ortamdaki/sistemdeki proxy'ye asla gitmesin
@@ -205,7 +262,7 @@ async fn find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> 
         Ok(client) => client,
         Err(err) => {
             rlog!("[reqster] güncelleme: yerel HTTP istemcisi kurulamadı: {err}");
-            return None;
+            return Err(());
         }
     };
 
@@ -248,15 +305,15 @@ async fn find_update(app: &AppHandle, server_url: &str, token: Option<&str>) -> 
                 "[reqster] güncelleme: {} → {} bulundu ({})",
                 update.current_version, update.version, update.download_url
             );
-            Some(update)
+            Ok(Some(update))
         }
         Ok(None) => {
             rlog!("[reqster] güncelleme: yeni sürüm yok");
-            None
+            Ok(None)
         }
         Err(err) => {
             rlog!("[reqster] güncelleme: denetim başarısız: {err}");
-            None
+            Err(())
         }
     }
 }

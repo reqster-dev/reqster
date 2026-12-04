@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { completeFilePick, isDesktopSidecar, requestFilePick } from '../core/filePicker.js';
+import { completeUpdateCheck, requestUpdateCheck } from '../core/updateCheck.js';
 import { buildProxyUrl } from '../core/proxyUrl.js';
 import { getActiveProxy } from '../db/repositories/proxies.js';
 import { msg } from '../i18n/context.js';
@@ -15,6 +16,9 @@ import { msg } from '../i18n/context.js';
  *
  * Dosya seçici (`core/filePicker.ts`): arayüz `POST /shell/pick-file` ile ister ve yanıtı bekler; kabuk yerel
  * diyaloğun sonucunu `POST /internal/picked-file` ile bildirir. Kabuk yokken (tarayıcı modu) 501.
+ *
+ * Elle güncelleme denetimi (`core/updateCheck.ts`) aynı kalıptır: `POST /shell/check-update` ↔
+ * `POST /internal/update-checked`.
  */
 export function internalRoutes(app: FastifyInstance): void {
   app.get('/internal/proxy-url', () => {
@@ -33,5 +37,25 @@ export function internalRoutes(app: FastifyInstance): void {
       return reply.code(400).send({ error: msg('validation.failed') });
     }
     return { accepted: completeFilePick(body.id, body.path) };
+  });
+
+  app.post('/shell/check-update', async (_req, reply) => {
+    if (!isDesktopSidecar()) return reply.code(501).send({ error: msg('shell.updateCheckUnavailable') });
+    return requestUpdateCheck();
+  });
+
+  app.post('/internal/update-checked', (req, reply) => {
+    const body = req.body as { id?: unknown; status?: unknown; version?: unknown } | null;
+    const status = body?.status;
+    if (
+      typeof body?.id !== 'string' ||
+      !(status === 'current' || status === 'available' || status === 'failed') ||
+      !(body.version === undefined || body.version === null || typeof body.version === 'string')
+    ) {
+      return reply.code(400).send({ error: msg('validation.failed') });
+    }
+    return {
+      accepted: completeUpdateCheck(body.id, { status, ...(typeof body.version === 'string' ? { version: body.version } : {}) }),
+    };
   });
 }

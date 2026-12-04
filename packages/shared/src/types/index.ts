@@ -214,6 +214,12 @@ export interface ResponseBodyFile {
   complete: boolean;
 }
 
+/** Elle güncelleme denetiminin sonucu (masaüstü kabuğu bildirir); `version` yalnızca `available`'da */
+export interface UpdateCheckResult {
+  status: 'current' | 'available' | 'failed';
+  version?: string;
+}
+
 /** Gönderilen bir header'ın nereden geldiği; `folder`/`collection`'da `sourceName` o düzeyin adıdır */
 export type SentHeaderSource = 'request' | 'collection' | 'folder' | 'auth' | 'script' | 'auto';
 

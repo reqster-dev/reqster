@@ -63,7 +63,12 @@ export const en: Record<MessageKey, string> = {
   'settings.updates.channel.stable': 'Stable',
   'settings.updates.channel.preview': 'Preview (test releases)',
   'settings.updates.channel.hint':
-    'The preview channel also delivers test releases (rc) alongside stable ones; they may contain bugs. The choice takes effect at the next check (on startup). Switching back to stable does not roll back an installed test release; it updates with the next stable version.',
+    'The preview channel also delivers test releases (rc) alongside stable ones; they may contain bugs. The choice takes effect at the next check. Switching back to stable does not roll back an installed test release; it updates with the next stable version.',
+  'settings.updates.check': 'Check for updates',
+  'settings.updates.checking': 'Checking…',
+  'settings.updates.check.current': 'Reqster is up to date.',
+  'settings.updates.check.available': 'Version {version} is ready; see the install prompt.',
+  'settings.updates.check.failed': 'Could not check; verify your connection and proxy setting, then try again.',
   'settings.updates.hintBefore': 'The desktop app checks for a new version on startup and once a day. Only version information is read from ',
   'settings.updates.hintAfter':
     '; no other data is sent. If a new version exists the app asks first; a mandatory update must be installed before the app opens.',

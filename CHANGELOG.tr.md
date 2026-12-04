@@ -7,6 +7,8 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
 ### Eklendi
 - Koleksiyon ve klasörlerde varsayılan header: ayarlardaki yeni Headers sekmesinde tanımlanır, alttaki her istek devralır. Aynı adlı header'da en yakın düzey (klasör, sonra istek) kazanır; isteğin Headers sekmesi devralınanları kaynağıyla gösterir ve istek bazında kapatılabilir.
 - Script editöründe otomatik tamamlama: `rq.` ve `pm.` yazınca kullanılabilir üyeler kısa açıklamalarıyla, `expect(…)` zinciri, `get('…')` / `set('…')` içinde değişken adları ve hazır parçacıklar (durum kodu testi, yanıt JSON'ından değişkene, başlık ekleme, `sendRequest`) önerilir.

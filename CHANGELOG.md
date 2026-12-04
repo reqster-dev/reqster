@@ -6,6 +6,8 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
 ### Added
 - Default headers for collections and folders: a new Headers tab in collection/folder settings; every request below inherits them. A header with the same name on a closer level (folder, then request) wins, and the request's Headers tab lists inherited headers with their source and lets you turn one off for that request.
 - Autocomplete in the pre-request and post-response script editors: `rq.` and `pm.` list the available members with a short description, `expect(…)` chains, variable names inside `get('…')` / `set('…')`, and ready-made snippets (status code test, response JSON to variable, add header, `sendRequest`).

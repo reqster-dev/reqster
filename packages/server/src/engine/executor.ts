@@ -7,6 +7,10 @@ import {
   type KeyValueItem,
   type ScriptLogEntry,
   type ScriptTestResult,
+  type SentHeader,
+  type SentHeaderSource,
+  type SentRequest,
+  inheritedHeaders,
 } from '@reqster/shared';
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
@@ -87,6 +91,23 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
     { script: input.preRequestScript ?? null, source: requestSource },
   ];
 
+  // Gönderilen header'ın kaynağı (Request sekmesi): script'lerden önceki her satır `ad + değer` ile izlenir;
+  // script zincirinden değişmeden çıkan satır kaynağını korur, yeni ya da değişmiş satır "script" sayılır.
+  type HeaderOrigin = { source: SentHeaderSource; sourceName?: string };
+  const headerLevels = [
+    { name: collection?.name, headers: collection?.headers ?? [] },
+    ...[...folderChainLeafToRoot].reverse().map((f) => ({ name: f.name, headers: f.headers })),
+  ];
+  const originKey = (key: string, value: string) => `${key.trim().toLowerCase()}\0${value}`;
+  const originByRow = new Map<string, HeaderOrigin>();
+  for (const h of inheritedHeaders(headerLevels.map((l) => l.headers))) {
+    originByRow.set(originKey(h.key, h.value), {
+      source: h.level === 0 ? 'collection' : 'folder',
+      sourceName: headerLevels[h.level]?.name,
+    });
+  }
+  for (const h of enabledItems(input.headers)) originByRow.set(originKey(h.key, h.value), { source: 'request' });
+
   const preStart = now();
   const preOutcome = await runScriptChain(
     preSteps,
@@ -147,13 +168,22 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
   // --- İstek bileşenlerini interpolasyonla çöz ---
   const rawUrl = interpolate(liveRequest.url.trim(), ctx);
   const headers = new Map<string, string>();
+  const origins = new Map<string, HeaderOrigin>();
   for (const h of enabledItems(liveRequest.headers)) {
-    headers.set(interpolate(h.key, ctx), interpolate(h.value, ctx));
+    const name = interpolate(h.key, ctx);
+    headers.set(name, interpolate(h.value, ctx));
+    origins.set(name, originByRow.get(originKey(h.key, h.value)) ?? { source: 'script' });
   }
 
   const auth = resolveEffectiveAuth(input.auth, folderChainLeafToRoot, collection);
   const extraQuery: Array<[string, string]> = [];
-  if (auth) applyAuth(auth, headers, extraQuery, ctx);
+  if (auth) {
+    const before = new Map(headers);
+    applyAuth(auth, headers, extraQuery, ctx);
+    for (const [name, value] of headers) {
+      if (before.get(name) !== value) origins.set(name, { source: 'auth' });
+    }
+  }
 
   // --- URL + query paramları ---
   let url: URL;
@@ -179,6 +209,7 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
   let bodyPayload: string | Buffer | undefined;
   /** Geçmişe yazılacak metin biçimi (dosya içeriği yerine yer tutucu) */
   let historyBody: string | undefined;
+  let bodyHasFiles = false;
   const body = liveRequest.body;
   if (body && input.method !== 'GET' && input.method !== 'HEAD') {
     if (body.mode === 'raw' && body.raw != null) {
@@ -242,6 +273,7 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
           const head = `--${boundary}\r\nContent-Disposition: form-data; name="${name}"; filename="${quote(basename(filePath))}"\r\nContent-Type: ${mimeFor(filePath)}\r\n\r\n`;
           chunks.push(Buffer.from(head), data, Buffer.from('\r\n'));
           display.push(`${head}<${basename(filePath)}: ${data.length} B>\r\n`);
+          bodyHasFiles = true;
         } else {
           const part = `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${interpolate(item.value, ctx)}\r\n`;
           chunks.push(Buffer.from(part));
@@ -265,6 +297,28 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
   const verifyTls = getSetting('network.verify_tls');
   const secretValues = collectSecretValues(resolver, ctx.usedKeys);
   const startedAt = Date.now();
+
+  // Gönderilen isteğin son hali (maskesiz; yalnızca bu yanıtta döner). undici'nin tele kendisinin eklediği
+  // header'lar listede "otomatik" olarak gösterilir.
+  const sentHeaders: SentHeader[] = [...headers].map(([name, value]) => ({
+    name,
+    value,
+    ...(origins.get(name) ?? { source: 'auto' as const }),
+  }));
+  const autoHeaders: Array<[string, string]> = [['Host', url.host], ['Connection', 'keep-alive']];
+  if (bodyPayload != null) autoHeaders.push(['Content-Length', String(Buffer.byteLength(bodyPayload))]);
+  for (const [name, value] of autoHeaders) {
+    if (!hasHeader(headers, name.toLowerCase())) sentHeaders.push({ name, value, source: 'auto' });
+  }
+  const sentBodyText = bodyPayload != null ? (historyBody ?? (bodyPayload as string)) : null;
+  const sentRequest: SentRequest = {
+    method: input.method,
+    url: url.toString(),
+    headers: sentHeaders,
+    body: sentBodyText != null ? sentBodyText.slice(0, maxBodyBytes) : null,
+    ...(sentBodyText != null && sentBodyText.length > maxBodyBytes ? { bodyTruncated: true } : {}),
+    ...(bodyHasFiles ? { bodyHasFiles: true } : {}),
+  };
 
   let status: number | undefined;
   let responseHeaders: Array<[string, string]> = [];
@@ -436,6 +490,7 @@ export async function executeRequest(input: ExecuteInput, signal?: AbortSignal):
     ...(verifyTls ? {} : { tlsVerified: false }),
     ...(proxyName ? { viaProxy: proxyName } : {}),
     timings,
+    sentRequest,
   };
 }
 

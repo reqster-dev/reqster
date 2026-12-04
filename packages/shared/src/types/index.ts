@@ -214,6 +214,33 @@ export interface ResponseBodyFile {
   complete: boolean;
 }
 
+/** Gönderilen bir header'ın nereden geldiği; `folder`/`collection`'da `sourceName` o düzeyin adıdır */
+export type SentHeaderSource = 'request' | 'collection' | 'folder' | 'auth' | 'script' | 'auto';
+
+export interface SentHeader {
+  name: string;
+  value: string;
+  /** History'den açılan kayıtta yok (kaynak saklanmaz) */
+  source?: SentHeaderSource;
+  sourceName?: string;
+}
+
+/**
+ * Script'ler, devralınan auth/header ve değişken çözümünden SONRA gerçekten gönderilen istek (yalnızca ilk
+ * istek; yönlendirmeler dahil değil). Secret değerler MASKESİZDİR: yalnızca o yürütmenin yanıtında döner,
+ * hiçbir yere yazılmaz (history kendi maskeli kopyasını tutar).
+ */
+export interface SentRequest {
+  method: string;
+  url: string;
+  headers: SentHeader[];
+  /** Gövde yoksa `null`; form-data dosya alanında içerik yerine `<ad: N B>` yer tutucusu */
+  body: string | null;
+  bodyTruncated?: boolean;
+  /** Gövdede dosya yer tutucusu var: metin, giden baytların birebir kopyası değil */
+  bodyHasFiles?: boolean;
+}
+
 export interface ExecuteResult {
   historyId: string;
   /** Ağ hatasında undefined */
@@ -243,6 +270,8 @@ export interface ExecuteResult {
   viaProxy?: string;
   /** Süre dökümü; eski history kayıtlarında yok */
   timings?: ExecuteTimings;
+  /** Gönderilen isteğin son hali; istek hiç gönderilmediyse (script hatası, geçersiz adres) yok */
+  sentRequest?: SentRequest;
 }
 
 export interface HistorySummary {

@@ -524,6 +524,9 @@ connector'a değil isteğin `AsyncLocalStorage` bağlamına bağlanır (`withPro
   bildirimdeki "Aç" / "Klasörde göster" (`showNotice(text, actions)`, düğmeli bildirim 12 sn kalır) `POST /api/shell/open-saved {id, action: open|reveal}`
   → stdout `REQSTER_OPEN_SAVED <numara> <open|reveal>` (`core/savedFile.ts`) → `download::open_saved` (`open` crate; göster: macOS `open -R`, Windows
   `explorer /select,`, Linux klasörü açar). **Sayfa kabuğa yol göndermez**, yalnızca numara: sayfadaki bir kod keyfi dosya açtıramaz. Tarayıcı modunda düğme yok.
+- **JSON değerini üzerine gelip kopyala** (2026-12-07): yanıt gövdesi editörü `copyJsonValues` ile açılır; `components/jsonValueCopy.ts` CodeMirror
+  `hoverTooltip`'i sözdizimi ağacından alanı bulur ve "Kopyala: ad" düğmesi gösterir (alan adı listesi yok, her alan). Skaler değerde adın ya da değerin,
+  nesne/dizi değerde yalnızca adın üzerinde çıkar (ham metniyle kopyalanır); dizideki skaler öğe de kopyalanır; dize tırnaksız ve kaçışları çözülmüş gider.
 - **Dosya seçici** (2026-11-26; `core/filePicker.ts`, `src-tauri/src/picker.rs`): form-data dosya satırında masaüstünde "Dosya seç".
   IPC yok, WebView yolu vermez; akış sidecar üzerinden: arayüz `POST /api/shell/pick-file` (yanıtı bekler, 10 dk zaman aşımı) →
   sunucu stdout'a `REQSTER_PICK_FILE <id>` → kabuk asenkron `pick_file` diyaloğu → `POST /api/internal/picked-file {id, path|null}`

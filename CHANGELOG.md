@@ -10,6 +10,7 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 - Request tab in the response panel: shows the request exactly as it was sent, after scripts, inherited auth and headers, and variable resolution: method, final URL, every header with where it came from (request, collection or folder name, auth, script, automatic) and the body, plus "Copy as cURL". Secret values are shown unmasked here; history still stores them masked.
 - Preview tab in the response panel: images and PDFs are shown right in the app instead of only being offered for download, and HTML responses are rendered as a page. HTML preview is isolated: scripts and links do not work and external resources are not loaded.
 - The "Saved" notification in the desktop app now has "Open" and "Show in folder" buttons for the file you just saved.
+- Hover a field in a JSON response to copy its value without selecting it: a "Copy: field" button appears over the field name or its value (strings are copied without the quotes).
 
 ### Fixed
 - Updates can now be checked by hand: Settings > Updates has a "Check for updates" button (desktop app). Until now the only way to trigger a check was to quit and reopen the app.

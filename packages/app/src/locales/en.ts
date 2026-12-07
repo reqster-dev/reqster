@@ -321,6 +321,8 @@ export const en: Record<MessageKey, string> = {
   'response.request.curl': 'Copy as cURL',
   'response.request.curl.title': 'Copy the sent request to the clipboard as a cURL command (bash); secret values are included as plain text',
   'response.request.curl.copied': 'cURL command copied to the clipboard',
+  'response.copyValue': 'Copy value',
+  'response.copyField': 'Copy: {name}',
   'response.request.curl.blockedFiles': 'The body has placeholders instead of file contents; the command cannot reproduce the sent request exactly',
   'response.request.curl.blockedTruncated': 'The body was truncated; the command cannot reproduce the sent request exactly',
   'response.request.headers': 'Headers',

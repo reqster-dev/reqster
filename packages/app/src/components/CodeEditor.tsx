@@ -20,6 +20,7 @@ import { basicSetup } from 'codemirror';
 import type { CodeLanguage } from '../lib/formatters';
 import { useResolvedVariables } from '../lib/resolvedVariables';
 import { useTheme } from '../lib/theme';
+import { jsonValueCopy } from './jsonValueCopy';
 import { scriptCompletion } from './scriptCompletion';
 
 const theme = EditorView.theme(
@@ -91,6 +92,22 @@ const theme = EditorView.theme(
     '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
     '.cm-tooltip.cm-completionInfo': { padding: '6px 8px', maxWidth: '360px', whiteSpace: 'pre-wrap' },
     '.cm-snippetField': { backgroundColor: 'var(--highlight-bg)' },
+    '.cm-copy-value': {
+      display: 'block',
+      maxWidth: '320px',
+      padding: '3px 8px',
+      border: 'none',
+      background: 'none',
+      color: 'var(--text)',
+      font: 'inherit',
+      fontSize: '12px',
+      cursor: 'pointer',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+    '.cm-copy-value:hover': { backgroundColor: 'var(--hover)' },
+    '.cm-copy-value-done': { color: 'var(--green)' },
   },
 );
 
@@ -182,6 +199,8 @@ export interface CodeEditorProps {
   highlightVariables?: boolean;
   /** Verilirse JavaScript için `rq.*` / `pm.*` otomatik tamamlaması (o fazın API'si). Mount'ta okunur. */
   scriptPhase?: ScriptPhaseName;
+  /** JSON alanının üzerine gelince değerini kopyalatan düğme (yanıt gövdesi). Mount'ta okunur. */
+  copyJsonValues?: boolean;
   minHeightPx?: number;
   className?: string;
 }
@@ -201,6 +220,7 @@ export function CodeEditor({
   collectionId,
   highlightVariables = false,
   scriptPhase,
+  copyJsonValues = false,
   minHeightPx = 120,
   className,
 }: CodeEditorProps) {
@@ -249,6 +269,7 @@ export function CodeEditor({
         needsVariables ? resolvedVariablesField : [],
         highlightVariables ? variableHighlightPlugin : [],
         scriptPhase ? scriptCompletion(scriptPhase, resolvedVariablesField) : [],
+        copyJsonValues ? jsonValueCopy() : [],
         EditorView.lineWrapping,
         placeholder ? placeholderExtension(placeholder) : [],
         updateListener,

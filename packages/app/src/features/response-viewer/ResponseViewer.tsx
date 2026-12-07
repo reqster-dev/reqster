@@ -247,6 +247,7 @@ export function ResponseViewer() {
             value={rawView ? response.body : prettyBody}
             language={language}
             readOnly
+            copyJsonValues
             minHeightPx={60}
           />
         ))}

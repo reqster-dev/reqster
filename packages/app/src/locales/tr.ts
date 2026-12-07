@@ -339,6 +339,8 @@ export const tr = {
   'response.request.curl': 'cURL olarak kopyala',
   'response.request.curl.title': 'Gönderilen isteği cURL komutu (bash) olarak panoya kopyala; secret değerler de düz metin olarak girer',
   'response.request.curl.copied': 'cURL komutu panoya kopyalandı',
+  'response.copyValue': 'Değeri kopyala',
+  'response.copyField': 'Kopyala: {name}',
   'response.request.curl.blockedFiles': 'Gövdede dosya içeriği yerine yer tutucu var; komut gönderilen isteği birebir veremez',
   'response.request.curl.blockedTruncated': 'Gövde kırpıldı; komut gönderilen isteği birebir veremez',
   'response.request.headers': 'Headers',

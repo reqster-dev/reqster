@@ -18,6 +18,8 @@ import type {
   ProxyUpsert,
   RequestBody,
   RequestModel,
+  SessionTab,
+  SessionTabs,
 } from '@reqster/shared';
 import { isBundleFormat } from '@reqster/shared';
 import { create } from 'zustand';
@@ -114,6 +116,8 @@ interface AppState {
   newTab: (collectionId?: string, folderId?: string | null) => void;
   openRequest: (request: RequestModel) => void;
   setActiveTab: (id: string) => void;
+  /** Önceki oturumdan kalan sekmeleri geri yükler (bkz. `lib/sessionTabs.ts`); koleksiyonlar yüklendikten sonra çağrılır */
+  restoreTabs: (session: SessionTabs) => void;
   /** Sekmeyi hedef sekmenin önüne (`after=true` ise arkasına) taşır; sekme kimlikleri değişmez */
   moveTab: (id: string, targetId: string, after: boolean) => void;
   /** Kaydedilmemiş sekmede onay sorar; kapatıldıysa true */
@@ -217,8 +221,54 @@ function curlDraftPatch(result: CurlImportResult): Partial<Draft> {
   };
 }
 
+/** Kayıtlı istekten sekme taslağı */
+function draftFromRequest(request: RequestModel): Draft {
+  return {
+    requestId: request.id,
+    collectionId: request.collectionId,
+    folderId: request.folderId,
+    name: request.name,
+    method: request.method,
+    url: request.url,
+    headers: request.headers,
+    params: request.params,
+    body: request.body ?? { mode: 'none' },
+    auth: request.auth,
+    preRequestScript: request.preRequestScript ?? '',
+    postResponseScript: request.postResponseScript ?? '',
+  };
+}
+
+/**
+ * Geri yüklenen sekmeyi bugünkü ağaçla uzlaştırır: değiştirilmemiş kayıtlı istek güncel haliyle açılır;
+ * isteği, klasörü ya da koleksiyonu silinmişse içerik korunur, kopan bağ kaldırılır (silme ile aynı kural).
+ */
+function reconcileRestored(tab: SessionTab, collections: CollectionTree[]): RequestTab {
+  const draft: Draft = { ...tab.draft };
+  let dirty = tab.dirty;
+  const tree = collections.find((c) => c.collection.id === draft.collectionId);
+  if (!tree) {
+    if (draft.requestId || draft.collectionId) dirty = true;
+    draft.requestId = undefined;
+    draft.collectionId = undefined;
+    draft.folderId = null;
+  } else {
+    if (draft.folderId && !tree.folders.some((f) => f.id === draft.folderId)) draft.folderId = null;
+    if (draft.requestId) {
+      const saved = tree.requests.find((r) => r.id === draft.requestId);
+      if (!saved) {
+        draft.requestId = undefined;
+        dirty = true;
+      } else if (!dirty) {
+        return { ...newTabState(draftFromRequest(saved)), dirty: false };
+      }
+    }
+  }
+  return { ...newTabState(draft), dirty };
+}
+
 /** Hiç dokunulmamış boş taslak: yeni açılan içerik yeni sekme yerine bunun yerine geçer */
-function isPristine(tab: RequestTab): boolean {
+export function isPristine(tab: RequestTab): boolean {
   return !tab.dirty && !tab.draft.requestId && tab.draft.url === '';
 }
 
@@ -323,24 +373,23 @@ export const useAppStore = create<AppState>((set, get) => {
         set({ activeTabId: existing.id });
         return;
       }
-      const draft: Draft = {
-        requestId: request.id,
-        collectionId: request.collectionId,
-        folderId: request.folderId,
-        name: request.name,
-        method: request.method,
-        url: request.url,
-        headers: request.headers,
-        params: request.params,
-        body: request.body ?? { mode: 'none' },
-        auth: request.auth,
-        preRequestScript: request.preRequestScript ?? '',
-        postResponseScript: request.postResponseScript ?? '',
-      };
-      placeTab(newTabState(draft));
+      placeTab(newTabState(draftFromRequest(request)));
     },
 
     setActiveTab: (id) => set({ activeTabId: id }),
+
+    restoreTabs: (session) => {
+      if (session.tabs.length === 0) return;
+      set((s) => {
+        const restored = session.tabs.map((tab) => reconcileRestored(tab, s.collections));
+        const active = restored[Math.min(session.activeIndex, restored.length - 1)]!;
+        // Geri yükleme bitmeden kullanıcı bir şey açtıysa o sekmeler korunur, eskiler öne eklenir
+        const untouched = s.tabs.length === 1 && isPristine(s.tabs[0]!);
+        return untouched
+          ? { tabs: restored, activeTabId: active.id }
+          : { tabs: [...restored, ...s.tabs] };
+      });
+    },
 
     moveTab: (id, targetId, after) =>
       set((s) => {

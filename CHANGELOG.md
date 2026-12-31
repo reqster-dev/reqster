@@ -6,6 +6,9 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+### Added
+- Open tabs survive a restart: unsaved requests and unsaved changes to saved requests come back as you left them when the app is closed and reopened, with the same tab order and active tab. Responses are not kept.
+
 ## [1.5.1] - 2026-12-31
 
 ### Fixed

@@ -47,9 +47,11 @@ export const api = {
       headers: headers(body !== undefined),
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }).then((r) => handle<T>(r)),
-  put: <T>(path: string, body: unknown) =>
+  /** `keepalive`: sayfa kapanırken de tamamlansın (tarayıcı 64 KB üstü gövdeyi reddeder) */
+  put: <T>(path: string, body: unknown, keepalive = false) =>
     fetch(`${BASE}${path}`, {
       method: 'PUT',
+      keepalive,
       headers: headers(true),
       body: JSON.stringify(body),
     }).then((r) => handle<T>(r)),

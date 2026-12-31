@@ -527,6 +527,13 @@ connector'a değil isteğin `AsyncLocalStorage` bağlamına bağlanır (`withPro
 - **JSON değerini üzerine gelip kopyala** (2026-12-07): yanıt gövdesi editörü `copyJsonValues` ile açılır; `components/jsonValueCopy.ts` CodeMirror
   `hoverTooltip`'i sözdizimi ağacından alanı bulur ve "Kopyala: ad" düğmesi gösterir (alan adı listesi yok, her alan). Skaler değerde adın ya da değerin,
   nesne/dizi değerde yalnızca adın üzerinde çıkar (ham metniyle kopyalanır); dizideki skaler öğe de kopyalanır; dize tırnaksız ve kaçışları çözülmüş gider.
+- **Açık sekmelerin geri yüklenmesi** (2026-12-31): açık sekmeler (kaydedilmemiş taslaklar ve kayıtlı isteklerin kaydedilmemiş
+  değişiklikleri, sıra, etkin sekme; yanıtlar değil) `session_tabs` tablosunda (0005, tek satır) tutulur. `app/src/lib/sessionTabs.ts`
+  `initSessionTabs()` (`App.tsx`, `init()` bittikten sonra): `POST /api/session/tabs/take` kaydı alır (sunucu aynı transaction'da siler),
+  store `restoreTabs` sekmeleri kurar (`reconcileRestored`: değiştirilmemiş kayıtlı istek güncel haliyle, silinmiş kaydın bağı koparılır),
+  ardından durum hemen ve her değişiklikten 400 ms sonra `PUT /api/session/tabs` ile yeniden yazılır (boş liste satırı siler). Sunucu:
+  `api/session.routes.ts`, `db/repositories/sessionTabs.ts`, şema `sessionTabsSchema`. **`Draft`'a alan eklenince `SessionDraft` tipi ve
+  `sessionTabsSchema` da güncellenir**, yoksa alan geri yüklemede kaybolur (şema `strict` değil, bilinmeyen alanı atar).
 - **Dosya seçici** (2026-11-26; `core/filePicker.ts`, `src-tauri/src/picker.rs`): form-data dosya satırında masaüstünde "Dosya seç".
   IPC yok, WebView yolu vermez; akış sidecar üzerinden: arayüz `POST /api/shell/pick-file` (yanıtı bekler, 10 dk zaman aşımı) →
   sunucu stdout'a `REQSTER_PICK_FILE <id>` → kabuk asenkron `pick_file` diyaloğu → `POST /api/internal/picked-file {id, path|null}`

@@ -307,6 +307,16 @@ sidecar'ı her açılışta farklı porttan yüklediği için tarayıcı depolam
 sunucudur, sunucu `index.html`'i kayıtlı temayla basar.
 
 
+**Açık sekmelerin geçici kaydı (`0005_session_tabs.sql`, 2026-12-31):** `session_tabs(id=1, state_json, updated_at)` tek
+satırdır: açık sekmelerin taslakları (kaydedilmemiş olanlar ve kayıtlı isteklerin kaydedilmemiş değişiklikleri), sırası
+ve etkin sekme. Arayüz her değişiklikten 400 ms sonra `PUT /api/session/tabs` ile yazar; açılışta
+`POST /api/session/tabs/take` kaydı okur ve aynı transaction'da siler, arayüz sekmeleri kurar ve durumu hemen yeniden
+yazar (böylece tabloda hep yaşayan oturumun durumu durur, eski oturumdan kalıntı kalmaz). Tarayıcı deposu yerine sunucu:
+UI tercihleriyle aynı gerekçe (her açılışta farklı origin). Geri yüklemede değiştirilmemiş kayıtlı istek güncel haliyle
+açılır; isteği/klasörü/koleksiyonu silinmiş sekmenin içeriği korunur, bağı koparılır. Yanıtlar, script logları ve
+dokunulmamış boş sekme saklanmaz. Taslaklar `requests` tablosundaki kadar korunur (auth değerleri düz metin, aynı dosyada).
+
+
 ### 4.5 Dosya Tabanlı Koleksiyon Depolama (Git ile çalışma)
 
 > **Durum: tasarım onaylandı (paket A, 2026-11-16); uygulama B–F paketlerinde.** Uygulanınca §1/1 ("tek SQLite dosyası") ve §4.1–4.2 bu bölüme göre

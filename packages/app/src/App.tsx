@@ -10,6 +10,7 @@ import { EnvironmentMenu } from './features/environments/EnvironmentMenu';
 import { HistoryPanel } from './features/history/HistoryPanel';
 import { ImportMenu } from './features/import/ImportMenu';
 import { ProxyMenu } from './features/proxy/ProxyMenu';
+import { initSessionTabs } from './lib/sessionTabs';
 import { RequestBuilder } from './features/request-builder/RequestBuilder';
 import { saveActiveTab, saveActiveTabAs } from './features/request-builder/SaveRequestDialog';
 import { ResponseViewer } from './features/response-viewer/ResponseViewer';
@@ -32,7 +33,8 @@ export default function App() {
   const t = useT();
 
   useEffect(() => {
-    void init();
+    // Önceki oturumun sekmeleri koleksiyonlar yüklendikten sonra geri gelir
+    void init().then(initSessionTabs);
   }, [init]);
 
   useEffect(

@@ -17,6 +17,7 @@ import { requestsRoutes } from './api/requests.routes.js';
 import { responsesRoutes } from './api/responses.routes.js';
 import { proxiesRoutes } from './api/proxies.routes.js';
 import { settingsRoutes } from './api/settings.routes.js';
+import { sessionRoutes } from './api/session.routes.js';
 import { getDb } from './db/connection.js';
 import { getActiveEnvironment } from './db/repositories/environments.js';
 import { getSetting } from './db/repositories/settings.js';
@@ -59,6 +60,7 @@ app.register(
     importRoutes(api);
     exportRoutes(api);
     settingsRoutes(api);
+    sessionRoutes(api);
     proxiesRoutes(api);
     internalRoutes(api);
     done();

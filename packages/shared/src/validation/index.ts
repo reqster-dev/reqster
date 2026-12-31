@@ -194,3 +194,31 @@ export const curlExportSchema = executeInputSchema.extend({
   resolveVariables: z.boolean().default(false),
 });
 export type CurlExportInput = z.infer<typeof curlExportSchema>;
+
+/** `PUT /api/session/tabs` — açık sekmelerin geçici kaydı (boş liste kaydı siler) */
+export const sessionTabsSchema = z
+  .object({
+    tabs: z
+      .array(
+        z.object({
+          draft: z.object({
+            requestId: z.string().optional(),
+            collectionId: z.string().optional(),
+            folderId: z.string().nullable(),
+            name: z.string(),
+            method: z.enum(HTTP_METHODS),
+            url: z.string(),
+            headers: z.array(keyValueItemSchema),
+            params: z.array(keyValueItemSchema),
+            body: requestBodySchema,
+            auth: authConfigSchema.nullable(),
+            preRequestScript: z.string(),
+            postResponseScript: z.string(),
+          }),
+          dirty: z.boolean(),
+        }),
+      )
+      .max(200),
+    activeIndex: z.number().int().min(0),
+  })
+  .strict();

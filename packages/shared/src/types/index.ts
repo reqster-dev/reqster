@@ -430,3 +430,31 @@ export interface CurlExportResult {
 export interface AppVersionInfo {
   version: string;
 }
+
+/** Açık bir sekmenin taslağı (arayüzdeki `Draft` ile aynı alanlar) */
+export interface SessionDraft {
+  requestId?: string;
+  collectionId?: string;
+  folderId: string | null;
+  name: string;
+  method: HttpMethod;
+  url: string;
+  headers: KeyValueItem[];
+  params: KeyValueItem[];
+  body: RequestBody;
+  auth: AuthConfig | null;
+  preRequestScript: string;
+  postResponseScript: string;
+}
+
+export interface SessionTab {
+  draft: SessionDraft;
+  dirty: boolean;
+}
+
+/** Açık sekmelerin geçici kaydı: uygulama kapanıp açılınca geri yüklenir (`/api/session/tabs`) */
+export interface SessionTabs {
+  tabs: SessionTab[];
+  /** `tabs` içinde etkin sekmenin sırası */
+  activeIndex: number;
+}

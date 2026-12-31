@@ -256,6 +256,14 @@ try {
   const noShellOpen = await fetch(`${BASE}/api/shell/open-saved`, { method: 'POST', headers: { ...AUTH, 'content-type': 'application/json' }, body: JSON.stringify({ id: 1, action: 'open' }) });
   check('kaydedileni aç: kabuk yokken 501', noShellOpen.status === 501, `http ${noShellOpen.status}`);
 
+  // Açık sekmelerin geçici kaydı: yazılan durum bir kez alınır, alınınca silinir
+  const sessionState = { tabs: [{ draft: { folderId: null, name: 'Taslak', method: 'POST', url: 'http://example.test/a', headers: [], params: [], body: { mode: 'raw', raw: '{}' }, auth: null, preRequestScript: '', postResponseScript: '' }, dirty: true }], activeIndex: 0 };
+  const sessionPut = await fetch(`${BASE}/api/session/tabs`, { method: 'PUT', headers: { ...AUTH, 'content-type': 'application/json' }, body: JSON.stringify(sessionState) });
+  const sessionTake = async () => (await (await fetch(`${BASE}/api/session/tabs/take`, { method: 'POST', headers: AUTH })).json()).session;
+  const taken = await sessionTake();
+  check('oturum sekmeleri: yazılan durum geri alındı', sessionPut.status === 204 && JSON.stringify(taken) === JSON.stringify(sessionState), `http ${sessionPut.status}`);
+  check('oturum sekmeleri: alınan kayıt silindi', (await sessionTake()) === null);
+
   const history = await (await fetch(`${BASE}/api/history?limit=5`, { headers: AUTH })).json();
   check('history yazıldı', Array.isArray(history) ? history.length >= 2 : Array.isArray(history?.items) && history.items.length >= 2);
 } catch (err) {

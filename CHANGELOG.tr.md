@@ -7,6 +7,10 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 
 ## [Unreleased]
 
+### Düzeltildi
+- Sekme değiştirince düzenleyicinin durumu öbür sekmeye taşınmıyor: bir sekmede açılan toplu düzenleme, o sekmenin header'larını diğer sekmede de gösteriyordu. Her sekme kendi açık bölümünü de (Params, Headers, Body…) hatırlıyor.
+- Aynı adlı sekmeler ayırt edilebiliyor: sekmede adın önünde koleksiyon (gerekirse klasör) yazıyor, isteğin yeri adının üstünde görünüyor.
+
 ## [1.5.0] - 2026-12-07
 
 ### Eklendi

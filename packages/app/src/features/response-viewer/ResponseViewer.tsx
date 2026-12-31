@@ -69,10 +69,23 @@ function LiveTimer({ since }: { since: number }) {
   return <span className="meta-item live-timer">{Math.max(0, nowMs - since)} ms</span>;
 }
 
+/** İstek sekmesi başına son açık yanıt bölümü (bileşen sekme değişince yeniden kurulur) */
+const sectionByTab = new Map<string, Tab>();
+
+/** Yanıt paneli istek sekmesiyle key'lenir: görünüm seçimi ve editör durumu sekmeler arasında taşınmaz */
 export function ResponseViewer() {
+  const tabId = useAppStore((s) => selectActiveTab(s).id);
+  return <ResponseViewerForTab key={tabId} tabId={tabId} />;
+}
+
+function ResponseViewerForTab({ tabId }: { tabId: string }) {
   const response = useAppStore((s) => selectActiveTab(s).response);
   const executingSince = useAppStore((s) => selectActiveTab(s).executingSince);
-  const [tab, setTab] = useState<Tab>('body');
+  const [tab, setTabState] = useState<Tab>(() => sectionByTab.get(tabId) ?? 'body');
+  const setTab = (value: Tab) => {
+    sectionByTab.set(tabId, value);
+    setTabState(value);
+  };
   // Ham: sunucunun gönderdiği metin, yeniden biçimlendirilmeden
   const [rawView, setRawView] = useState(false);
   const t = useT();

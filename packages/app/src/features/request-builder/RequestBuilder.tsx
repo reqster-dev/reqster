@@ -1,6 +1,7 @@
 import { HTTP_METHODS, type HttpMethod, type RequestBody } from '@reqster/shared';
 import { useState, type ReactNode } from 'react';
 import { useT } from '../../lib/i18n';
+import { requestLocation } from '../../lib/requestLocation';
 import { applyUrlText, buildUrl, sameParams } from '../../lib/urlQuery';
 import { selectActiveTab, useAppStore } from '../../stores/appStore';
 import { KeyValueEditor } from '../../components/KeyValueEditor';
@@ -25,12 +26,30 @@ function hasBodyContent(body: RequestBody | null | undefined): boolean {
   return false;
 }
 
+/** Sekme başına son açık bölüm (bileşen sekme değişince yeniden kurulduğu için burada tutulur) */
+const sectionByTab = new Map<string, Tab>();
+
+/**
+ * Düzenleyici sekme kimliğiyle key'lenir: toplu düzenleme metni, editör geri alma geçmişi gibi
+ * yerel durumlar bir sekmeden diğerine taşınmaz.
+ */
 export function RequestBuilder() {
+  const tabId = useAppStore((s) => selectActiveTab(s).id);
+  return <RequestBuilderForTab key={tabId} />;
+}
+
+function RequestBuilderForTab() {
   const tab = useAppStore(selectActiveTab);
   const { updateDraft, send, cancelSend } = useAppStore();
-  const [section, setSection] = useState<Tab>('params');
+  const collections = useAppStore((s) => s.collections);
+  const [section, setSectionState] = useState<Tab>(() => sectionByTab.get(tab.id) ?? 'params');
+  const setSection = (value: Tab) => {
+    sectionByTab.set(tab.id, value);
+    setSectionState(value);
+  };
   const t = useT();
   const { draft, dirty, executing } = tab;
+  const location = requestLocation(collections, draft);
   const inheritedCount = useInheritedHeaders(draft).length;
   // URL kutusu taban + etkin param'lardan türetilir. Yazarken ham metin
   // tutulur: `?a` / sondaki `&` gibi türetilmişten farklı ama aynı anlama gelen metin
@@ -47,6 +66,7 @@ export function RequestBuilder() {
 
   return (
     <div className="request-builder">
+      {location.length > 0 && <div className="request-location">{location.join(' / ')}</div>}
       <div className="request-name-row">
         <input
           className="request-name"

@@ -686,6 +686,15 @@ button:focus-visible {
   gap: 8px;
 }
 
+.request-location {
+  padding: 0 9px;
+  color: var(--text-dim);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .request-name-row {
   display: flex;
   gap: 8px;
@@ -1781,6 +1790,10 @@ button:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 13px;
+}
+
+.tabbar-location {
+  color: var(--text-dim);
 }
 
 .tabbar-unsaved {

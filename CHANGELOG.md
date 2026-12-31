@@ -6,6 +6,8 @@ dependency updates the patch version. Türkçesi: [CHANGELOG.tr.md](CHANGELOG.tr
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-31
+
 ### Fixed
 - Switching request tabs no longer carries editor state over: bulk edit opened in one tab used to show that tab's headers in the other tab too. Each tab now also remembers its own open section (Params, Headers, Body…).
 - Tabs with the same name can be told apart: the tab shows the collection (and folder, if needed) in front of the name, and the request's location is shown above its name.

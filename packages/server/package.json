@@ -17,7 +17,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@reqster/shared": "*",
     "better-sqlite3": "^13.2.0",
     "fastify": "^5.2.0",

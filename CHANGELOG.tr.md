@@ -10,6 +10,9 @@ penceresinde de gösterilir (ilk 300 karakter); en önemli madde başa yazılır
 ### Eklendi
 - Açık sekmeler uygulama kapanıp açılınca geri geliyor: kaydedilmemiş istekler ve kayıtlı isteklerdeki kaydedilmemiş değişiklikler bıraktığınız gibi, aynı sekme sırası ve etkin sekmeyle açılır. Yanıtlar saklanmaz.
 
+### Güvenlik
+- Bağımlılık güncellemeleri; HTTP istemcisinin (undici) ve yerel sunucunun (fastify) güvenlik sürümleri dahil.
+
 ## [1.5.1] - 2026-12-31
 
 ### Düzeltildi

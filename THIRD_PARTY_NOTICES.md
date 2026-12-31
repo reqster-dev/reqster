@@ -335,7 +335,7 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - @codemirror/search 6.7.2 — MIT (npm)
 - @codemirror/state 6.7.6 — MIT (npm)
 - @codemirror/streamparser 6.0.0 — MIT (npm)
-- @codemirror/view 6.44.2 — MIT (npm)
+- @codemirror/view 6.44.5 — MIT (npm)
 - @fastify/accept-negotiator 2.1.2 — MIT (npm)
 - @fastify/ajv-compiler 4.0.8 — MIT (npm)
 - @fastify/deepmerge 3.2.4 — MIT (npm)
@@ -345,7 +345,7 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - @fastify/merge-json-schemas 0.2.2 — MIT (npm)
 - @fastify/proxy-addr 5.1.3 — MIT (npm)
 - @fastify/send 4.2.1 — MIT (npm)
-- @fastify/static 10.1.12 — MIT (npm)
+- @fastify/static 11.0.0 — MIT (npm)
 - @isaacs/nonrecursive-glob-match 1.1.0 — BlueOak-1.0.0 (npm)
 - @lezer/common 1.5.6 — MIT (npm)
 - @lezer/highlight 1.2.5 — MIT (npm)
@@ -356,7 +356,7 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - @lukeed/ms 2.0.2 — MIT (npm)
 - @marijn/find-cluster-break 1.0.4 — MIT (npm)
 - @pinojs/redact 0.4.0 — MIT (npm)
-- @types/react 19.3.3 — MIT (npm)
+- @types/react 19.3.4 — MIT (npm)
 - abstract-logging 2.0.1 — MIT (npm)
 - ajv 8.20.0 — MIT (npm)
 - ajv-formats 3.0.1 — MIT (npm)
@@ -379,7 +379,7 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - fast-querystring 1.1.2 — MIT (npm)
 - fast-uri 3.1.9 — BSD-3-Clause (npm)
 - fast-uri 4.2.4 — BSD-3-Clause (npm)
-- fastify 5.12.8 — MIT (npm)
+- fastify 5.12.10 — MIT (npm)
 - fastify-plugin 6.0.1 — MIT (npm)
 - fastq 1.20.3 — ISC (npm)
 - find-my-way 9.10.2 — MIT (npm)
@@ -387,12 +387,12 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - http-errors 2.0.1 — MIT (npm)
 - inherits 2.0.4 — ISC (npm)
 - ipaddr.js 2.5.0 — MIT (npm)
-- isolated-vm 7.0.2 — ISC (npm)
+- isolated-vm 7.0.3 — ISC (npm)
 - json-schema-ref-resolver 3.0.1 — MIT (npm)
 - json-schema-traverse 1.0.0 — MIT (npm)
 - light-my-request 6.8.1 — BSD-3-Clause (npm)
 - lru-cache 11.5.3 — BlueOak-1.0.0 (npm)
-- lucide-react 1.80.0 — ISC (npm)
+- lucide-react 1.96.0 — ISC (npm)
 - mime 3.0.0 — MIT (npm)
 - minimatch 11.0.9 — BlueOak-1.0.0 (npm)
 - minipass 7.1.3 — BlueOak-1.0.0 (npm)
@@ -426,11 +426,11 @@ Bu dosya `node launcher/third-party-notices.mjs --cargo` ile üretilir, elle dü
 - thread-stream 4.2.1 — MIT (npm)
 - toad-cache 3.7.4 — MIT (npm)
 - toidentifier 1.0.1 — MIT (npm)
-- undici 8.13.1 — MIT (npm)
-- uuid 11.1.1 — MIT (npm)
+- undici 8.14.1 — MIT (npm)
+- uuid 14.0.3 — MIT (npm)
 - w3c-keyname 2.2.8 — MIT (npm)
 - zod 4.6.7 — MIT (npm)
-- zustand 5.1.0 — MIT (npm)
+- zustand 5.1.1 — MIT (npm)
 
 ## Lisans metinleri
 
@@ -12017,7 +12017,7 @@ Apache License
 - windows-targets 0.53.5 — MIT OR Apache-2.0 (crates.io)
 - windows-threading 0.2.1 — MIT OR Apache-2.0 (crates.io)
 - windows-version 0.1.7 — MIT OR Apache-2.0 (crates.io)
-- @types/react 19.3.3 — MIT (npm)
+- @types/react 19.3.4 — MIT (npm)
 
 ```text
 MIT License
@@ -12228,7 +12228,7 @@ freely, subject to the following restrictions:
 - @codemirror/search 6.7.2 — MIT (npm)
 - @codemirror/state 6.7.6 — MIT (npm)
 - @codemirror/streamparser 6.0.0 — MIT (npm)
-- @codemirror/view 6.44.2 — MIT (npm)
+- @codemirror/view 6.44.5 — MIT (npm)
 - codemirror 6.0.2 — MIT (npm)
 
 ```text
@@ -12433,7 +12433,7 @@ SOFTWARE.
 
 ---
 
-- @fastify/static 10.1.12 — MIT (npm)
+- @fastify/static 11.0.0 — MIT (npm)
 - fastify-plugin 6.0.1 — MIT (npm)
 
 ```text
@@ -13217,7 +13217,7 @@ The complete list of contributors can be found at:
 
 ---
 
-- fastify 5.12.8 — MIT (npm)
+- fastify 5.12.10 — MIT (npm)
 
 ```text
 MIT License
@@ -13440,7 +13440,7 @@ THE SOFTWARE.
 
 ---
 
-- isolated-vm 7.0.2 — ISC (npm)
+- isolated-vm 7.0.3 — ISC (npm)
 
 ```text
 Copyright 2017 Marcel Laverdet
@@ -13527,7 +13527,7 @@ The complete list of contributors can be found at:
 
 ---
 
-- lucide-react 1.80.0 — ISC (npm)
+- lucide-react 1.96.0 — ISC (npm)
 
 ```text
 ISC License
@@ -14311,7 +14311,7 @@ SOFTWARE.
 
 ---
 
-- undici 8.13.1 — MIT (npm)
+- undici 8.14.1 — MIT (npm)
 
 ```text
 MIT License
@@ -14339,7 +14339,7 @@ SOFTWARE.
 
 ---
 
-- uuid 11.1.1 — MIT (npm)
+- uuid 14.0.3 — MIT (npm)
 
 ```text
 The MIT License (MIT)
@@ -14409,7 +14409,7 @@ SOFTWARE.
 
 ---
 
-- zustand 5.1.0 — MIT (npm)
+- zustand 5.1.1 — MIT (npm)
 
 ```text
 MIT License
